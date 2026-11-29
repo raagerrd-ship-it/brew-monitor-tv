@@ -190,28 +190,12 @@ export function getEventDisplay(type: string): EventDisplay {
 }
 
 /**
- * Group events by day (keeping only one per day) and add timestamps
+ * Sort events by time and add timestamps (all events kept)
  */
-export function getEventsPerDay(events: BrewChartEvent[]): BrewChartEventWithTimestamp[] {
-  const eventsByDay = new Map<string, BrewChartEvent>();
-  
-  // Group events by day, keeping only one per day
-  events.forEach(event => {
-    const eventDate = new Date(event.event_date);
-    const dayKey = `${eventDate.getFullYear()}-${eventDate.getMonth()}-${eventDate.getDate()}`;
-    
-    // Keep the first event of each day
-    if (!eventsByDay.has(dayKey)) {
-      eventsByDay.set(dayKey, event);
-    }
-  });
-  
-  return Array.from(eventsByDay.values())
-    .sort((a, b) => new Date(a.event_date).getTime() - new Date(b.event_date).getTime())
-    .map(event => ({
-      ...event,
-      timestamp: new Date(event.event_date).getTime()
-    }));
+export function sortEventsByTime(events: BrewChartEvent[]): BrewChartEventWithTimestamp[] {
+  return events
+    .map(event => ({ ...event, timestamp: new Date(event.event_date).getTime() }))
+    .sort((a, b) => a.timestamp - b.timestamp);
 }
 
 /** Keep near-start events visible without extending the chart's time range. */

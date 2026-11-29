@@ -14,7 +14,7 @@ import {
   ReferenceLine,
 } from "recharts";
 import { BrewChartProps } from "./types";
-import { getEventDisplay, getEventsPerDay, getEventLabelLanes, getEventChartTimestamp, formatXAxisTick, formatTooltipLabel } from "./utils";
+import { getEventDisplay, sortEventsByTime, getEventLabelLanes, getEventChartTimestamp, formatXAxisTick, formatTooltipLabel } from "./utils";
 import { useStaggeredRender } from "@/hooks/use-deferred-render";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useBrewChartData } from "./hooks/useBrewChartData";
@@ -76,8 +76,8 @@ function BrewChartComponent({
   });
 
   // Memoize sorted events (pitch marker handled separately as a bottom-edge dot)
-  const sortedEvents = useMemo(() => getEventsPerDay(events.filter(event => event.event_type !== 'jast')), [events]);
-  const pitchEvents = useMemo(() => getEventsPerDay(events.filter(event => event.event_type === 'jast')), [events]);
+  const sortedEvents = useMemo(() => sortEventsByTime(events.filter(event => event.event_type !== 'jast')), [events]);
+  const pitchEvents = useMemo(() => sortEventsByTime(events.filter(event => event.event_type === 'jast')), [events]);
   const labelLanes = useMemo(() => {
     if (chartData.length === 0) return new Map<string, number>();
     return getEventLabelLanes([...sortedEvents, ...pitchEvents], chartData[0].timestamp, chartData[chartData.length - 1].timestamp, chartWidth - CHART_MARGINS.left - CHART_MARGINS.right - 120);

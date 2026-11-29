@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getEventLabelLanes, getEventChartTimestamp } from '@/components/brew-chart/utils';
+import { getEventLabelLanes, getEventChartTimestamp, sortEventsByTime } from '@/components/brew-chart/utils';
 
 const event = (id: string, timestamp: number) => ({ id, timestamp, event_type: 'other', event_date: new Date(timestamp).toISOString(), notes: null });
 
@@ -48,5 +48,19 @@ describe('slanted event label offsets', () => {
     expect(leftB + width).toBeCloseTo(200);
     expect(labels.get('b')).toBeLessThan(0);
     expect(labels.has('outside')).toBe(false);
+  });
+  it('keeps two events six minutes apart on the same day as separate, non-overlapping markers', () => {
+    const start = Date.parse('2026-11-21T16:00:00Z');
+    const end = Date.parse('2026-11-29T12:00:00Z');
+    const events = sortEventsByTime([
+      { id: 'dry', event_type: 'torrhumling', event_date: '2026-11-26T18:34:00Z', notes: null },
+      { id: 'note', event_type: 'other', event_date: '2026-11-26T18:28:00Z', notes: 'Jäst dumpad' },
+    ] as never);
+    expect(events.map(e => e.id)).toEqual(['note', 'dry']);
+    const lanes = getEventLabelLanes(events, start, end, 400);
+    expect(lanes.has('note')).toBe(true);
+    expect(lanes.has('dry')).toBe(true);
+    const width = 'Anteckning'.length * 6.5 * Math.cos(50 * Math.PI / 180) + 8;
+    expect(lanes.get('dry')! - lanes.get('note')!).toBeGreaterThanOrEqual(width);
   });
 });

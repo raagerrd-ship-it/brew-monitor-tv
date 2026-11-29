@@ -138,7 +138,7 @@ export function RecipeView({ recipe, brewId, events, onClose }: Props) {
                     const time = d.toLocaleTimeString('sv-SE', { timeZone: 'Europe/Stockholm', hour: '2-digit', minute: '2-digit' });
                     const day = sameDay ? '' : `${d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Stockholm', day: 'numeric', month: 'short' }).replace('.', '')} `;
                     return (
-                      <li key={e.id} className="truncate">
+                      <li key={e.id} className="break-words">
                         <span className="tabular-nums text-foreground/70">{day}{time}</span> {e.notes}
                       </li>
                     );
