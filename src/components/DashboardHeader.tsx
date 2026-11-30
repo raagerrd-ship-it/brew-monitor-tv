@@ -25,6 +25,7 @@ import { isBatteryStale, batteryAgeLabel } from "@/lib/battery-age";
 import { useToast } from "@/hooks/use-toast";
 import { useCleaningChecklist } from "@/hooks/use-cleaning-checklist";
 import { useChillerAlerts } from "@/hooks/use-chiller-session";
+import { watchBadge } from "@/lib/chiller-session";
 
 function PiMenuItem() {
   const [lastHeartbeat, setLastHeartbeat] = useState<string | null>(null);
@@ -402,6 +403,7 @@ export const RaptControllerBar = memo(function RaptControllerBar({
   const [pillStaleMin, setPillStaleMin] = useState(5);
   const [probeStaleMin, setProbeStaleMin] = useState(31);
   const chillerAlerts = useChillerAlerts();
+  const watch = watchBadge(chillerAlerts, Date.now());
   const tileRefs = useRef(new Map<string, HTMLDivElement>());
   const tileLefts = useRef(new Map<string, number>());
   const previousCompact = useRef(compact);
@@ -575,6 +577,20 @@ export const RaptControllerBar = memo(function RaptControllerBar({
                               style={{ color: 'hsl(38 92% 55%)', filter: 'drop-shadow(0 0 2px hsl(38 92% 55% / 0.35))' }}
                               aria-label="Glykolnotis"
                             />
+                          </span>
+                        )}
+                        {isCooler && watch && (
+                          <span
+                            className="font-extrabold tabular-nums whitespace-nowrap"
+                            style={{
+                              fontSize: isMobile ? '11px' : '12px',
+                              lineHeight: 1,
+                              color: watch.tone === 'warning' ? 'hsl(var(--destructive))' : watch.tone === 'notice' ? 'hsl(38 92% 55%)' : 'hsl(142 70% 50%)',
+                              opacity: watch.stale ? 0.5 : 1,
+                            }}
+                            title={isTvMode ? undefined : watch.title}
+                          >
+                            {watch.text}
                           </span>
                         )}
                         {!isControllerStale && pillWarn && (

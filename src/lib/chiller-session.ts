@@ -64,6 +64,8 @@ export interface ChillerSession {
   chiller_locked: boolean;
   warnings: string[];
   notices: string[];
+  watch_pct?: number | null;
+  watch_at?: string | null;
   sent_at: string | null;
   updated_at: string;
 }
@@ -147,4 +149,24 @@ export function chartPath(points: [number, number | null][], x: (v: number) => n
     penDown = true;
     return `${command}${x(a)},${y(b)}`;
   }).join(" ");
+}
+
+/** Kompressorvaktens text i headern; null = visa inget. */
+export function watchBadge(
+  row: Pick<ChillerSession, "warnings" | "notices" | "watch_pct" | "watch_at"> | null,
+  now: number,
+): { text: string; tone: "warning" | "notice" | "ok"; stale: boolean; title: string } | null {
+  if (!row || row.watch_pct == null) return null;
+  const tone = row.warnings?.length ? "warning" : row.notices?.length ? "notice" : "ok";
+  const at = row.watch_at ? Date.parse(row.watch_at) : NaN;
+  const stale = !Number.isFinite(at) || now - at > 24 * 3600_000;
+  const when = Number.isFinite(at)
+    ? new Date(at).toLocaleString("sv-SE", { timeZone: "Europe/Stockholm", dateStyle: "short", timeStyle: "short" })
+    : "okänt";
+  return {
+    text: `vakt ${row.watch_pct} %`,
+    tone,
+    stale,
+    title: `Kompressorvaktens startvärde, median av 3 dömda starter. Senast dömd ${when}.`,
+  };
 }

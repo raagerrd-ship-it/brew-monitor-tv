@@ -591,6 +591,8 @@ export type Database = {
           stop_c: number | null
           updated_at: string
           warnings: Json
+          watch_at: string | null
+          watch_pct: number | null
         }
         Insert: {
           active?: boolean
@@ -616,6 +618,8 @@ export type Database = {
           stop_c?: number | null
           updated_at?: string
           warnings?: Json
+          watch_at?: string | null
+          watch_pct?: number | null
         }
         Update: {
           active?: boolean
@@ -641,6 +645,8 @@ export type Database = {
           stop_c?: number | null
           updated_at?: string
           warnings?: Json
+          watch_at?: string | null
+          watch_pct?: number | null
         }
         Relationships: []
       }

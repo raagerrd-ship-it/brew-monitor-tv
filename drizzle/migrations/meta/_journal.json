@@ -274,6 +274,13 @@
       "when": 1795547361957,
       "tag": "0038_pi_sg_history",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1796048103777,
+      "tag": "0039_chiller_watch",
+      "breakpoints": true
     }
   ]
 }

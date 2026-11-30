@@ -47,7 +47,7 @@ export function useChillerSession(enabled: boolean): ChillerSession | null {
 }
 
 /** Varningar och notiser från glykolraden, oavsett kortets synlighet. */
-export function useChillerAlerts(): { warnings: string[]; notices: string[] } {
+export function useChillerAlerts(): { warnings: string[]; notices: string[]; watch_pct: number | null; watch_at: string | null } {
   const [row, setRow] = useState<ChillerSession | null>(null);
 
   useEffect(() => {
@@ -71,5 +71,7 @@ export function useChillerAlerts(): { warnings: string[]; notices: string[] } {
   return {
     warnings: Array.isArray(row?.warnings) ? row.warnings : [],
     notices: Array.isArray(row?.notices) ? row.notices : [],
+    watch_pct: row?.watch_pct ?? null,
+    watch_at: row?.watch_at ?? null,
   };
 }

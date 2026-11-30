@@ -6,7 +6,7 @@ const PI_SECRET = Deno.env.get("PI_BLE_INGEST_SECRET");
 const FIELDS = [
   "kind", "active", "level", "advice", "started_at", "ends_by", "ended_at", "bath_c", "bath_from_c",
   "stop_c", "rate_c_min", "eta_at", "compressor_on", "after_runs_done", "lift_pct", "result",
-  "chiller_locked", "warnings", "notices", "sent_at", "chart",
+  "chiller_locked", "warnings", "notices", "sent_at", "chart", "watch_pct", "watch_at",
 ];
 
 Deno.serve(async (req) => {

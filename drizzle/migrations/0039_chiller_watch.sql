@@ -1,0 +1,1 @@
+ALTER TABLE public.chiller_session ADD COLUMN IF NOT EXISTS watch_pct integer, ADD COLUMN IF NOT EXISTS watch_at timestamptz;

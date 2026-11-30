@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { chillerVisibility, chillerTitle, fmtC, fmtEta, fmtTarget, fmtRate, type ChillerSession, type ChillerWatchStart, watchStartText, watchMode, watchScaleMax } from "@/lib/chiller-session";
+import { watchBadge } from "@/lib/chiller-session";
 import { bathChartDomains, chartAxis, chartClock, chartLines, chartPath, chartScale, liftChartDomains, showLiftChart, type ChillerChart } from "@/lib/chiller-session";
 
 const now = Date.parse("2026-11-14T17:00:00Z");
@@ -110,5 +111,24 @@ describe("vaktläge", () => {
   });
   it("skala över högsta värde", () => {
     expect(watchScaleMax({ ...watch, starts: [["2026-11-21T14:39:00Z", 314, null, null, null, null, 0]] })).toBe(350);
+  });
+});
+
+describe("kompressorvaktens text", () => {
+  const r = (o: Partial<ChillerSession>) => ({ ...base, watch_pct: 100, watch_at: ago(3600_000), ...o });
+  it("döljs vid null", () => expect(watchBadge(r({ watch_pct: null }), now)).toBeNull());
+  it("grön utan varningar/notiser, färsk", () => {
+    expect(watchBadge(r({}), now)).toMatchObject({ text: "vakt 100 %", tone: "ok", stale: false });
+  });
+  it("gul vid notiser, röd vid varningar", () => {
+    expect(watchBadge(r({ notices: ["n"] }), now)?.tone).toBe("notice");
+    expect(watchBadge(r({ notices: ["n"], warnings: ["w"] }), now)?.tone).toBe("warning");
+  });
+  it("nedtonad efter 24 h", () => {
+    expect(watchBadge(r({ watch_at: ago(25 * 3600_000) }), now)?.stale).toBe(true);
+    expect(watchBadge(r({ watch_at: ago(23 * 3600_000) }), now)?.stale).toBe(false);
+  });
+  it("tooltip i svensk tid", () => {
+    expect(watchBadge(r({ watch_at: "2026-11-14T16:00:00Z" }), now)?.title).toContain("17:00");
   });
 });
