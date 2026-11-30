@@ -164,7 +164,7 @@ export function watchBadge(
     ? new Date(at).toLocaleString("sv-SE", { timeZone: "Europe/Stockholm", dateStyle: "short", timeStyle: "short" })
     : "okänt";
   return {
-    text: `vakt ${row.watch_pct} %`,
+    text: `${row.watch_pct}%`,
     tone,
     stale,
     title: `Kompressorvaktens startvärde, median av 3 dömda starter. Senast dömd ${when}.`,

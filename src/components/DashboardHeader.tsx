@@ -549,6 +549,19 @@ export const RaptControllerBar = memo(function RaptControllerBar({
                         opacity: 0.85,
                       }}>
                         {isCooler ? 'Glykol' : (linkedPill?.name || controller.name)}
+                        {isCooler && watch && (
+                          <span
+                            className="tabular-nums"
+                            style={{
+                              marginLeft: '0.4em',
+                              color: watch.tone === 'warning' ? 'hsl(var(--destructive))' : watch.tone === 'notice' ? 'hsl(38 92% 55%)' : 'hsl(142 70% 50%)',
+                              opacity: watch.stale ? 0.5 : 1,
+                            }}
+                            title={isTvMode ? undefined : watch.title}
+                          >
+                            {watch.text}
+                          </span>
+                        )}
                       </span>
                       <span className="flex items-center gap-1.5 flex-shrink-0 -mt-[1px]" title={isOff ? `${controller.name} är avstängd` : isManual ? `${controller.name} har manuellt mål (profilen pausad)` : undefined}>
                         {isOff && (
@@ -577,20 +590,6 @@ export const RaptControllerBar = memo(function RaptControllerBar({
                               style={{ color: 'hsl(38 92% 55%)', filter: 'drop-shadow(0 0 2px hsl(38 92% 55% / 0.35))' }}
                               aria-label="Glykolnotis"
                             />
-                          </span>
-                        )}
-                        {isCooler && watch && (
-                          <span
-                            className="font-extrabold tabular-nums whitespace-nowrap"
-                            style={{
-                              fontSize: isMobile ? '11px' : '12px',
-                              lineHeight: 1,
-                              color: watch.tone === 'warning' ? 'hsl(var(--destructive))' : watch.tone === 'notice' ? 'hsl(38 92% 55%)' : 'hsl(142 70% 50%)',
-                              opacity: watch.stale ? 0.5 : 1,
-                            }}
-                            title={isTvMode ? undefined : watch.title}
-                          >
-                            {watch.text}
                           </span>
                         )}
                         {!isControllerStale && pillWarn && (

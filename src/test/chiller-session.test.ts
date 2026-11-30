@@ -118,7 +118,7 @@ describe("kompressorvaktens text", () => {
   const r = (o: Partial<ChillerSession>) => ({ ...base, watch_pct: 100, watch_at: ago(3600_000), ...o });
   it("döljs vid null", () => expect(watchBadge(r({ watch_pct: null }), now)).toBeNull());
   it("grön utan varningar/notiser, färsk", () => {
-    expect(watchBadge(r({}), now)).toMatchObject({ text: "vakt 100 %", tone: "ok", stale: false });
+    expect(watchBadge(r({}), now)).toMatchObject({ text: "100%", tone: "ok", stale: false });
   });
   it("gul vid notiser, röd vid varningar", () => {
     expect(watchBadge(r({ notices: ["n"] }), now)?.tone).toBe("notice");
