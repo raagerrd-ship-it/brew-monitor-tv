@@ -31,6 +31,7 @@ export type Database = {
           sg_k: number | null
           sg_raw: number | null
         }
+        ComputedFields: never
         Insert: {
           actual_temp?: number | null
           auto_target_temp?: number | null
@@ -77,7 +78,7 @@ export type Database = {
         Row: {
           active: boolean
           id: number
-          items: Json
+          items: NonNullable<Json>
           label_url: string | null
           next_step_items: number | null
           next_step_minutes: number | null
@@ -92,10 +93,11 @@ export type Database = {
           target_temp_c: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           id?: number
-          items?: Json
+          items?: NonNullable<Json>
           label_url?: string | null
           next_step_items?: number | null
           next_step_minutes?: number | null
@@ -113,7 +115,7 @@ export type Database = {
         Update: {
           active?: boolean
           id?: number
-          items?: Json
+          items?: NonNullable<Json>
           label_url?: string | null
           next_step_items?: number | null
           next_step_minutes?: number | null
@@ -140,6 +142,7 @@ export type Database = {
           notes: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           brew_id: string
           created_at?: string
@@ -184,6 +187,7 @@ export type Database = {
           sg_rate_per_hour: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activity_score?: number | null
           brew_id: string
@@ -257,6 +261,7 @@ export type Database = {
           updated_at: string
           volume_l: number | null
         }
+        ComputedFields: never
         Insert: {
           abv: number
           attenuation: number
@@ -374,8 +379,9 @@ export type Database = {
           time_in_band_pct_per_step: Json | null
           updated_at: string
           volume_l: number | null
-          warnings: Json
+          warnings: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           abv_actual?: number | null
           attenuation_final_pct?: number | null
@@ -426,7 +432,7 @@ export type Database = {
           time_in_band_pct_per_step?: Json | null
           updated_at?: string
           volume_l?: number | null
-          warnings?: Json
+          warnings?: NonNullable<Json>
         }
         Update: {
           abv_actual?: number | null
@@ -478,7 +484,7 @@ export type Database = {
           time_in_band_pct_per_step?: Json | null
           updated_at?: string
           volume_l?: number | null
-          warnings?: Json
+          warnings?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -493,7 +499,7 @@ export type Database = {
           label: string | null
           last_push_at: string | null
           last_synced_at: string
-          milestones: Json
+          milestones: NonNullable<Json>
           next_config: Json | null
           next_milestone: Json | null
           paused_at: string | null
@@ -510,6 +516,7 @@ export type Database = {
           wizard_step: string | null
           zero_since: string | null
         }
+        ComputedFields: never
         Insert: {
           beer_style?: string | null
           created_at?: string
@@ -520,7 +527,7 @@ export type Database = {
           label?: string | null
           last_push_at?: string | null
           last_synced_at?: string
-          milestones?: Json
+          milestones?: NonNullable<Json>
           next_config?: Json | null
           next_milestone?: Json | null
           paused_at?: string | null
@@ -547,7 +554,7 @@ export type Database = {
           label?: string | null
           last_push_at?: string | null
           last_synced_at?: string
-          milestones?: Json
+          milestones?: NonNullable<Json>
           next_config?: Json | null
           next_milestone?: Json | null
           paused_at?: string | null
@@ -583,17 +590,18 @@ export type Database = {
           kind: string | null
           level: string | null
           lift_pct: number | null
-          notices: Json
+          notices: NonNullable<Json>
           rate_c_min: number | null
           result: string | null
           sent_at: string | null
           started_at: string | null
           stop_c: number | null
           updated_at: string
-          warnings: Json
+          warnings: NonNullable<Json>
           watch_at: string | null
           watch_pct: number | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           advice?: string | null
@@ -610,14 +618,14 @@ export type Database = {
           kind?: string | null
           level?: string | null
           lift_pct?: number | null
-          notices?: Json
+          notices?: NonNullable<Json>
           rate_c_min?: number | null
           result?: string | null
           sent_at?: string | null
           started_at?: string | null
           stop_c?: number | null
           updated_at?: string
-          warnings?: Json
+          warnings?: NonNullable<Json>
           watch_at?: string | null
           watch_pct?: number | null
         }
@@ -637,14 +645,14 @@ export type Database = {
           kind?: string | null
           level?: string | null
           lift_pct?: number | null
-          notices?: Json
+          notices?: NonNullable<Json>
           rate_c_min?: number | null
           result?: string | null
           sent_at?: string | null
           started_at?: string | null
           stop_c?: number | null
           updated_at?: string
-          warnings?: Json
+          warnings?: NonNullable<Json>
           watch_at?: string | null
           watch_pct?: number | null
         }
@@ -661,6 +669,7 @@ export type Database = {
           outage_start: string
           resolved: boolean
         }
+        ComputedFields: never
         Insert: {
           controller_id: string
           controller_name: string
@@ -691,6 +700,7 @@ export type Database = {
           refresh_token: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           access_token: string
           expires_at?: string | null
@@ -715,6 +725,7 @@ export type Database = {
           timer_tv_mode_only: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           external_user_id: string
@@ -741,6 +752,7 @@ export type Database = {
           parameter_name: string
           sample_count: number
         }
+        ComputedFields: never
         Insert: {
           controller_id: string
           created_at?: string
@@ -785,6 +797,7 @@ export type Database = {
           temp_increase: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activity_trigger?: number | null
           attenuation_trigger?: number | null
@@ -850,6 +863,7 @@ export type Database = {
           steps_hash: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -887,6 +901,7 @@ export type Database = {
           step_started_at: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           brew_id?: string | null
           completed_at?: string | null
@@ -949,6 +964,7 @@ export type Database = {
           session_id: string
           step_index: number
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -986,6 +1002,7 @@ export type Database = {
           title: string
           type: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           brew_id?: string | null
@@ -1030,6 +1047,7 @@ export type Database = {
           result: string | null
           source_id: string
         }
+        ComputedFields: never
         Insert: {
           applied_at?: string | null
           brew_id?: string | null
@@ -1071,6 +1089,7 @@ export type Database = {
           updated_at: string
           value: number
         }
+        ComputedFields: never
         Insert: {
           controller_id: string
           created_at?: string
@@ -1108,6 +1127,7 @@ export type Database = {
           samples: number
           value: number
         }
+        ComputedFields: never
         Insert: {
           controller_id: string
           created_at?: string
@@ -1159,6 +1179,7 @@ export type Database = {
           target_temp: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           actual_temp?: number | null
           blocked_by?: string | null
@@ -1220,19 +1241,20 @@ export type Database = {
       pi_profile_library: {
         Row: {
           id: number
-          payload: Json
+          payload: NonNullable<Json>
           published_at: string
           received_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: number
-          payload: Json
+          payload: NonNullable<Json>
           published_at: string
           received_at?: string
         }
         Update: {
           id?: number
-          payload?: Json
+          payload?: NonNullable<Json>
           published_at?: string
           received_at?: string
         }
@@ -1251,7 +1273,7 @@ export type Database = {
           min_off_s: number
           min_on_s: number
           mode_allowed: string
-          params: Json
+          params: NonNullable<Json>
           params_version: number
           pwm_period_s: number
           set_at: string
@@ -1259,6 +1281,7 @@ export type Database = {
           target_temp: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           commanded_at?: string | null
           controller_id: string
@@ -1271,7 +1294,7 @@ export type Database = {
           min_off_s?: number
           min_on_s?: number
           mode_allowed?: string
-          params?: Json
+          params?: NonNullable<Json>
           params_version?: number
           pwm_period_s?: number
           set_at?: string
@@ -1291,7 +1314,7 @@ export type Database = {
           min_off_s?: number
           min_on_s?: number
           mode_allowed?: string
-          params?: Json
+          params?: NonNullable<Json>
           params_version?: number
           pwm_period_s?: number
           set_at?: string
@@ -1308,6 +1331,7 @@ export type Database = {
           received_at: string
           seq: number
         }
+        ComputedFields: never
         Insert: {
           controller_id: string
           kind: string
@@ -1329,6 +1353,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -1348,6 +1373,7 @@ export type Database = {
           sent_at: string
           tag: string
         }
+        ComputedFields: never
         Insert: {
           sent_at?: string
           tag: string
@@ -1365,15 +1391,16 @@ export type Database = {
           endpoint: string
           id: string
           last_used_at: string
-          subscription: Json
+          subscription: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           device_info?: string | null
           endpoint: string
           id?: string
           last_used_at?: string
-          subscription: Json
+          subscription: NonNullable<Json>
         }
         Update: {
           created_at?: string
@@ -1381,7 +1408,7 @@ export type Database = {
           endpoint?: string
           id?: string
           last_used_at?: string
-          subscription?: Json
+          subscription?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -1400,6 +1427,7 @@ export type Database = {
           temperature: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           battery_level: number
           bluetooth_mac?: string | null
@@ -1469,6 +1497,7 @@ export type Database = {
           target_temp: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           actual_temp?: number | null
           actuation?: string
@@ -1556,6 +1585,7 @@ export type Database = {
           pill_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_order?: number
@@ -1583,6 +1613,7 @@ export type Database = {
           is_visible: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           controller_id: string
           created_at?: string
@@ -1616,6 +1647,7 @@ export type Database = {
           type: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           alert_duration_sec?: number | null
           alert_text?: string | null
@@ -1692,6 +1724,7 @@ export type Database = {
           volume: number | null
           widget_art_url: string | null
         }
+        ComputedFields: never
         Insert: {
           accent_color?: string | null
           album_art_url?: string | null
@@ -1801,6 +1834,7 @@ export type Database = {
           track_change_offset_seconds: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           bg_blur?: number
           bg_brightness?: number
@@ -1858,6 +1892,7 @@ export type Database = {
           splash_delay_ms: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           auto_activate_fermenting?: boolean | null
           auto_hide_archived?: boolean | null
@@ -1918,6 +1953,7 @@ export type Database = {
           recorded_at: string
           target_temp: number
         }
+        ComputedFields: never
         Insert: {
           actual_temp?: number | null
           controller_id: string
@@ -1952,6 +1988,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -1968,23 +2005,24 @@ export type Database = {
         Row: {
           created_at: string
           id: string
-          private_key_jwk: Json
+          private_key_jwk: NonNullable<Json>
           public_key_base64: string
-          public_key_jwk: Json
+          public_key_jwk: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
-          private_key_jwk: Json
+          private_key_jwk: NonNullable<Json>
           public_key_base64: string
-          public_key_jwk: Json
+          public_key_jwk: NonNullable<Json>
         }
         Update: {
           created_at?: string
           id?: string
-          private_key_jwk?: Json
+          private_key_jwk?: NonNullable<Json>
           public_key_base64?: string
-          public_key_jwk?: Json
+          public_key_jwk?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -1997,7 +2035,10 @@ export type Database = {
         Args: { p_brew_id: string; p_rows: Json }
         Returns: number
       }
-      archive_empty_brew_drafts: { Args: never; Returns: undefined }
+      archive_empty_brew_drafts: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       claim_push_tag: { Args: { p_tag: string }; Returns: boolean }
       generate_share_id: { Args: { length?: number }; Returns: string }
       get_temp_history_sampled: {
@@ -2025,14 +2066,26 @@ export type Database = {
         }
         Returns: boolean
       }
-      prune_temp_controller_history: { Args: never; Returns: number }
+      prune_temp_controller_history: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       replace_profile_steps: {
         Args: { p_profile_id: string; p_steps: Json }
         Returns: undefined
       }
-      trigger_external_timer_sync: { Args: never; Returns: undefined }
-      trigger_rapt_quick_sync: { Args: never; Returns: undefined }
-      trigger_sonos_now_playing_sync: { Args: never; Returns: undefined }
+      trigger_external_timer_sync: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      trigger_rapt_quick_sync: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      trigger_sonos_now_playing_sync: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "user"
