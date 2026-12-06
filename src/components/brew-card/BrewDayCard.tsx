@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Check, ChefHat, Lock } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import type { BrewDay, BrewDayItem } from "@/hooks/use-brew-day";
@@ -34,7 +34,7 @@ export function BrewDayCard(props: BrewDayCardProps) {
   if (!props.transitionActive || (!frozenTimer.current?.isActive && liveTimer?.isActive)) frozenTimer.current = liveTimer;
   return <BrewDayCardContent {...props} timer={frozenTimer.current} />;
 }
-const BrewDayCardContent = memo(function BrewDayCardContent({ day, hasAlbumArtBackground, isTvMode, compact, timer }: BrewDayCardProps & { timer: ExternalTimerState | null }) {
+const BrewDayCardContent = memo(function BrewDayCardContent({ day, hasAlbumArtBackground, isTvMode, compact, transitionActive, timer }: BrewDayCardProps & { timer: ExternalTimerState | null }) {
   const active = timer?.isActive ? timer : null;
   const isDone = !!active && active.totalSeconds > 0 && active.remainingSeconds === 0;
   // Keep the first unchecked item current even when the timer advances to its next milestone.
@@ -44,7 +44,29 @@ const BrewDayCardContent = memo(function BrewDayCardContent({ day, hasAlbumArtBa
   const bg = useLabelCrossfade(day.label_url);
   const compactTv = !!isTvMode && !!compact;
   const checkedCount = day.items.filter(i => i.checked).length;
-  const visibleItems = compactTv ? day.items.filter(i => !i.checked) : day.items;
+  const listRef = useRef<HTMLUListElement>(null);
+  const [collapsed, setCollapsed] = useState(false);
+  const [cardHeight, setCardHeight] = useState(0);
+  const itemsKey = JSON.stringify(day.items.map(i => [i.id, i.checked]));
+  useEffect(() => {
+    if (!compactTv || transitionActive) return;
+    const parent = listRef.current?.parentElement;
+    if (!parent) return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setCardHeight(entry.contentRect.height);
+    });
+    observer.observe(parent);
+    return () => observer.disconnect();
+  }, [compactTv, transitionActive]);
+  useLayoutEffect(() => {
+    if (!transitionActive) setCollapsed(false);
+  }, [itemsKey, cardHeight, compactTv, transitionActive]);
+  useLayoutEffect(() => {
+    if (!compactTv || transitionActive || collapsed) return;
+    const list = listRef.current;
+    if (list) setCollapsed(list.scrollHeight > list.clientHeight + 1);
+  }, [itemsKey, cardHeight, compactTv, transitionActive, collapsed]);
+  const visibleItems = compactTv && collapsed ? day.items.filter(i => !i.checked) : day.items;
   return (
     <Card
       className={`relative border-white/15 ${isTvMode ? "" : "shadow-deep"} h-full w-full overflow-hidden flex flex-col ${compact ? "p-4" : "p-5"}`}
@@ -121,7 +143,7 @@ const BrewDayCardContent = memo(function BrewDayCardContent({ day, hasAlbumArtBa
         className="shrink-0 h-px bg-border/60 pointer-events-none"
         aria-hidden
       />
-      {compactTv && checkedCount > 0 && (
+      {compactTv && collapsed && checkedCount > 0 && (
         <div className="flex shrink-0 items-center gap-2 py-1 text-sm text-muted-foreground">
           <Check className="h-4 w-4 shrink-0" /><span className="whitespace-nowrap">{checkedCount} av {day.items.length} klara</span>
           <div className="ml-auto flex gap-0.5 w-20 h-1" aria-hidden>
@@ -129,7 +151,7 @@ const BrewDayCardContent = memo(function BrewDayCardContent({ day, hasAlbumArtBa
           </div>
         </div>
       )}
-      <ul className={`flex-1 min-h-0 ${compactTv ? "overflow-y-auto" : "overflow-hidden"} flex flex-col justify-start`}>
+      <ul ref={listRef} className={`flex-1 min-h-0 ${compactTv ? "overflow-y-auto" : "overflow-hidden"} flex flex-col justify-start`}>
         {visibleItems.map((i, index) => {
           const isNext = i.id === nextId;
           const itemState = getBrewDayItemState(i, isNext, countdown);
