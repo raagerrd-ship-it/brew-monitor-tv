@@ -237,8 +237,8 @@ export function BrewingDashboard() {
 
   // Memoized grid layout helpers — beer cards resize in one step (no animated
   // layout); the motion comes from the row and brew day card sliding sideways.
-  // Brew day keeps all three beer cards; the chiller can still replace the last keg card.
-  const swapKeg = isTvMode && !isMobile && brews.length === 3 && !!brews[2].frozen && displayedBrewDay?.type !== 'brew';
+  // Both side cards replace the last keg card.
+  const swapKeg = isTvMode && !isMobile && brews.length === 3 && !!brews[2].frozen;
   const cardCount = brews.length + (displayedBrewDay && !swapKeg ? 1 : 0);
   // The TV row has no card shadows, so the cards sit tighter (12 px) than elsewhere (24 px).
   const gridLayout = useMemo(() => {
