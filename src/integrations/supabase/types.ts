@@ -1576,6 +1576,47 @@ export type Database = {
         }
         Relationships: []
       }
+      say_ack: {
+        Row: {
+          acked_at: string
+          acked_by: string | null
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          acked_at?: string
+          acked_by?: string | null
+          id: string
+        }
+        Update: {
+          acked_at?: string
+          acked_by?: string | null
+          id?: string
+        }
+        Relationships: []
+      }
+      say_state: {
+        Row: {
+          id: string
+          pending: NonNullable<Json>
+          sent_at: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id: string
+          pending?: NonNullable<Json>
+          sent_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          pending?: NonNullable<Json>
+          sent_at?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       selected_rapt_pills: {
         Row: {
           created_at: string
