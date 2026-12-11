@@ -1595,6 +1595,37 @@ export type Database = {
         }
         Relationships: []
       }
+      say_clip: {
+        Row: {
+          created_at: string | null
+          error: string | null
+          fil: string
+          label: string
+          status: string
+          text: string
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string | null
+          error?: string | null
+          fil: string
+          label: string
+          status: string
+          text: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          error?: string | null
+          fil?: string
+          label?: string
+          status?: string
+          text?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       say_state: {
         Row: {
           id: string

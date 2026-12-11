@@ -288,6 +288,13 @@
       "when": 1797000299972,
       "tag": "0040_pi_say",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797001017869,
+      "tag": "0041_say_clip",
+      "breakpoints": true
     }
   ]
 }

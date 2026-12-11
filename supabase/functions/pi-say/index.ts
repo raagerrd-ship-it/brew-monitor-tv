@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { clipFile, spokenText } from "./spoken-text.ts";
 
 const PI_SECRET = Deno.env.get("PI_BLE_INGEST_SECRET");
 const BREW_SECRETS = [Deno.env.get("BREW_INGEST_SECRET"), Deno.env.get("BREW_INGEST_SECRET_2")].filter(Boolean);
@@ -10,6 +11,95 @@ const headers = {
 };
 const TIMER_FIELDS = "is_active, is_paused, paused_at, remaining_seconds, total_seconds, label, milestones, last_push_at, wizard_step";
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+const BUCKET = "say-clips";
+const VOICE_ID = "qR801wfGbt4yozOoeFIY"; // Elin
+const MODEL_ID = "eleven_v4";
+const RETRY_MS = 10 * 60 * 1000;
+const MAX_GENERATE = 10;
+const URL_TTL_S = 60 * 60;
+
+type Clip = { label: string; text: string; fil: string };
+type ClipRow = Clip & { status: string; updated_at: string };
+// deno-lint-ignore no-explicit-any
+type Db = any;
+
+// Labels that need a sentence: every milestone except the running rest, or the timer's own label when it has none.
+async function wantedClips(timer: Record<string, unknown> | null): Promise<Clip[]> {
+  if (!timer || timer.is_active !== true) return [];
+  const milestones = Array.isArray(timer.milestones) ? timer.milestones : [];
+  const timerLabel = typeof timer.label === "string" ? timer.label : null;
+  const raw: [string, number | null][] = milestones
+    .filter((m) => isObj(m) && m.current !== true && typeof m.label === "string" && m.label.trim())
+    .map((m) => [m.label.trim(), typeof m.time === "number" ? m.time : null]);
+  if (!milestones.length && timerLabel?.trim() && Number(timer.total_seconds) > 0) raw.push([timerLabel.trim(), null]);
+  const out: Clip[] = [];
+  for (const [label, time] of raw) {
+    if (label.length > 200 || out.some((c) => c.label === label)) continue;
+    const text = spokenText(label, time, timerLabel, milestones.length > 0);
+    out.push({ label, text, fil: await clipFile(text) });
+  }
+  return out;
+}
+
+async function generate(supabase: Db, clip: Clip) {
+  const done = (patch: Record<string, unknown>) =>
+    supabase.from("say_clip").update({ ...patch, updated_at: new Date().toISOString() }).eq("fil", clip.fil);
+  try {
+    const key = Deno.env.get("ELEVENLABS_API_KEY");
+    if (!key) throw new Error("ElevenLabs is not connected to this project");
+    const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICE_ID}?output_format=mp3_44100_128`, {
+      method: "POST",
+      headers: { "xi-api-key": key, "Content-Type": "application/json" },
+      body: JSON.stringify({ text: clip.text, model_id: MODEL_ID }),
+    });
+    if (!res.ok) throw new Error(`ElevenLabs [${res.status}]: ${await res.text()}`);
+    const up = await supabase.storage.from(BUCKET).upload(`${clip.fil}.mp3`, await res.arrayBuffer(), { contentType: "audio/mpeg", upsert: true });
+    if (up.error) throw new Error(`Storage: ${up.error.message}`);
+    await done({ status: "done", error: null });
+  } catch (e) {
+    console.error(`pi-say clip ${clip.fil} failed:`, e);
+    await done({ status: "error", error: String(e instanceof Error ? e.message : e).slice(0, 500) });
+  }
+}
+
+// Returns the finished clips and starts generation (in the background) for the missing ones.
+async function resolveClips(supabase: Db, wanted: Clip[]): Promise<(Clip & { url: string })[] | null> {
+  if (!wanted.length) return [];
+  const [byLabel, byFil] = await Promise.all([
+    supabase.from("say_clip").select("label, text, fil, status, updated_at").in("label", wanted.map((c) => c.label)),
+    supabase.from("say_clip").select("label, text, fil, status, updated_at").in("fil", wanted.map((c) => c.fil)),
+  ]);
+  if (byLabel.error || byFil.error) return null;
+  const labelRows = byLabel.data as unknown as ClipRow[];
+  const filRows = byFil.data as unknown as ClipRow[];
+  const now = new Date().toISOString();
+  const stale = (r: ClipRow) => r.status !== "done" && Date.now() - Date.parse(r.updated_at) > RETRY_MS;
+  const done: Clip[] = [];
+  const claimed: Clip[] = [];
+  const queued = new Set<string>();
+  for (const clip of wanted) {
+    const same = filRows.find((r) => r.fil === clip.fil); // same sentence = same file, whatever the label
+    if (same?.status === "done") { done.push(clip); continue; }
+    if (queued.has(clip.fil) || claimed.length >= MAX_GENERATE || (same && !stale(same))) continue;
+    queued.add(clip.fil);
+    const pending = { text: clip.text, fil: clip.fil, status: "pending", error: null, updated_at: now };
+    const old = same ?? labelRows.find((r) => r.label === clip.label); // retry, or the label got a new sentence
+    // Conditional writes: only the caller that wins the row generates.
+    const won = old
+      ? await supabase.from("say_clip").update(pending).eq("label", old.label).eq("updated_at", old.updated_at).select("label")
+      : await supabase.from("say_clip").upsert({ label: clip.label, ...pending }, { onConflict: "label", ignoreDuplicates: true }).select("label");
+    if (!won.error && won.data?.length) claimed.push(clip);
+  }
+  if (claimed.length) {
+    const work = Promise.all(claimed.map((c) => generate(supabase, c)));
+    // deno-lint-ignore no-explicit-any
+    (globalThis as any).EdgeRuntime?.waitUntil(work);
+  }
+  if (!done.length) return [];
+  const signed = await supabase.storage.from(BUCKET).createSignedUrls(done.map((c) => `${c.fil}.mp3`), URL_TTL_S);
+  if (signed.error) return null;
+  return done.flatMap((c, i) => signed.data[i]?.signedUrl ? [{ ...c, url: signed.data[i].signedUrl }] : []);
+}
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 const validId = (v: unknown): v is string => typeof v === "string" && v.length >= 1 && v.length <= 200;
@@ -71,7 +161,9 @@ Deno.serve(async (req) => {
     if (acks.error || timer.error) return fail();
     const acked = new Set((acks.data ?? []).map((a) => a.id));
     const ids = [...new Set((body.pending as { id: string }[]).map((p) => p.id))];
-    return json({ acks: ids.filter((id) => acked.has(id)), timer: timer.data ?? null });
+    const clips = await resolveClips(supabase, await wantedClips(timer.data));
+    if (!clips) return fail();
+    return json({ acks: ids.filter((id) => acked.has(id)), timer: timer.data ?? null, clips });
   }
 
   let ids: string[];

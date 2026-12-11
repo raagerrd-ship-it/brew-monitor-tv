@@ -7,16 +7,49 @@ Deno.test("pi-say contract", async (t) => {
   // In-memory tables.
   let state: Record<string, unknown> | null = null;
   let acks: { id: string; acked_at: string; acked_by: string | null }[] = [];
-  const timer = { is_active: true, is_paused: false, paused_at: null, remaining_seconds: 1200, total_seconds: 3600, label: "Kok", milestones: [{ at_min: 10 }], last_push_at: "2026-12-11T14:39:00Z", wizard_step: "boil" };
+  let timer: Record<string, unknown> = { is_active: true, is_paused: false, paused_at: null, remaining_seconds: 1200, total_seconds: 3600, label: "Kok", milestones: [{ at_min: 10 }], last_push_at: "2026-12-11T14:39:00Z", wizard_step: "boil" };
   let hasTimer = true;
   const writes: string[] = [];
+  // say_clip rows, uploaded files and ElevenLabs calls.
+  type Row = { label: string; text: string; fil: string; status: string; error: string | null; updated_at: string };
+  let clipRows: Row[] = [];
+  const uploads: string[] = [];
+  const spoken: { text: string; model: string; url: string }[] = [];
+  let elevenFails = false;
+  let gate: Promise<void> = Promise.resolve();
+  const background: Promise<unknown>[] = [];
+  (globalThis as Record<string, unknown>).EdgeRuntime = { waitUntil: (p: Promise<unknown>) => background.push(p) };
+  const settle = async () => { await Promise.all(background.splice(0)); };
   Deno.serve = ((fn: typeof handler) => { handler = fn; }) as typeof Deno.serve;
-  Deno.env.get = (key: string) => ({ PI_BLE_INGEST_SECRET: "test-pi", BREW_INGEST_SECRET: "test-brew", BREW_INGEST_SECRET_2: "test-brew-2", SUPABASE_URL: "https://test.invalid", SUPABASE_SERVICE_ROLE_KEY: "test-service-key" }[key]);
+  Deno.env.get = (key: string) => ({ PI_BLE_INGEST_SECRET: "test-pi", BREW_INGEST_SECRET: "test-brew", BREW_INGEST_SECRET_2: "test-brew-2", SUPABASE_URL: "https://test.invalid", SUPABASE_SERVICE_ROLE_KEY: "test-service-key", ELEVENLABS_API_KEY: "test-eleven" }[key]);
   globalThis.fetch = async (input, init) => {
     const url = new URL(input instanceof Request ? input.url : String(input));
     const method = init?.method ?? "GET";
     const table = url.pathname.split("/").pop();
     const ok = (data: unknown) => new Response(JSON.stringify(data), { status: 200, headers: { "Content-Type": "application/json" } });
+    if (url.hostname === "api.elevenlabs.io") {
+      const b = JSON.parse(String(init?.body));
+      await gate;
+      spoken.push({ text: b.text, model: b.model_id, url: url.pathname + url.search });
+      return elevenFails ? new Response("quota_exceeded", { status: 401 }) : new Response(new Uint8Array([1, 2, 3]), { status: 200 });
+    }
+    if (url.pathname === "/storage/v1/object/sign/say-clips") {
+      return ok(JSON.parse(String(init?.body)).paths.map((path: string) => ({ path, error: null, signedURL: `/object/sign/say-clips/${path}?token=t` })));
+    }
+    if (url.pathname.startsWith("/storage/v1/object/say-clips/")) { uploads.push(table!); return ok({ Key: `say-clips/${table}` }); }
+    if (table === "say_clip") {
+      if (method === "GET") return ok(clipRows);
+      if (method === "POST") {
+        const row = JSON.parse(String(init?.body)) as Row;
+        if (clipRows.some((r) => r.label === row.label)) return ok([]);
+        clipRows.push(row);
+        return ok([{ label: row.label }]);
+      }
+      const q = (k: string) => url.searchParams.get(k)?.replace("eq.", "");
+      const hit = clipRows.filter((r) => (!q("label") || r.label === q("label")) && (!q("fil") || r.fil === q("fil")) && (!q("updated_at") || r.updated_at === q("updated_at")));
+      for (const r of hit) Object.assign(r, JSON.parse(String(init?.body)));
+      return ok(hit.map((r) => ({ label: r.label })));
+    }
     if (method !== "GET") writes.push(`${method} ${table}`);
     if (table === "say_state" && method === "POST") { state = JSON.parse(String(init?.body)); return new Response(null, { status: 201 }); }
     if (table === "say_state") return ok(state ? [state] : []);
@@ -74,7 +107,7 @@ Deno.test("pi-say contract", async (t) => {
       writes.length = 0;
       const res = await call("POST", pi, { pending: [item("steg:7663"), item("larm:1", { larm: true })], sent_at: "2026-12-11T14:40:00Z" });
       eq(res.status, 200, "status");
-      eq(await res.json(), { acks: [], timer }, "body");
+      eq(await res.json(), { acks: [], timer, clips: [] }, "body");
       eq((state as Record<string, unknown>).id, "brewpi", "row id");
       eq((state as Record<string, unknown>).sent_at, "2026-12-11T14:40:00Z", "sent_at");
       if (writes.some((w) => w.includes("cached_external_timer"))) throw new Error("timer was written");
@@ -111,10 +144,81 @@ Deno.test("pi-say contract", async (t) => {
       acks = [{ id: "old", acked_at: new Date(Date.now() - 8 * 864e5).toISOString(), acked_by: "brew-master" }, { id: "new", acked_at: new Date(Date.now() - 6 * 864e5).toISOString(), acked_by: "brew-master" }];
       hasTimer = false;
       const res = await (await call("POST", pi, { pending: [item("old"), item("new")] })).json();
-      eq(res, { acks: ["new"], timer: null }, "body");
+      eq(res, { acks: ["new"], timer: null, clips: [] }, "body");
       eq(acks.map((a) => a.id), ["new"], "remaining");
     });
+
+    const post = async () => (await (await call("POST", pi, { pending: [] })).json()).clips;
+    const brewTimer = (milestones: unknown[], extra: Record<string, unknown> = {}) => ({ is_active: true, is_paused: false, paused_at: null, remaining_seconds: 1200, total_seconds: 3600, label: "Kok", milestones, last_push_at: null, wizard_step: "boil", ...extra });
+    const hop = "Dags för humlegiva. 40 gram Citra.";
+    await t.step("inactive timer gives no clips and no rows", async () => {
+      hasTimer = true;
+      timer = brewTimer([{ label: "40 g Citra (Boil)", time: 600 }], { is_active: false });
+      eq(await post(), [], "clips");
+      eq([clipRows.length, spoken.length], [0, 0], "nothing started");
+    });
+    await t.step("first post queues every milestone but the current one, in the background", async () => {
+      timer = brewTimer([
+        { label: "Höj till 72 °C — Försockringsrast", time: 3000, current: true },
+        { label: "40 g Citra (Boil)", time: 600 },
+        { label: "40 g Citra (Whirlpool)", time: 300 },
+        { label: "Kylning & överföring", time: 0 },
+      ]);
+      let release = () => {};
+      gate = new Promise((r) => { release = r; });
+      eq(await post(), [], "clips before generation");
+      eq(clipRows.map((r) => [r.label, r.status]), [["40 g Citra (Boil)", "pending"], ["Kylning & överföring", "pending"]], "rows");
+      eq(await post(), [], "second post while pending");
+      release();
+      await settle();
+      eq(spoken.map((s) => s.text), [hop, "Timern är klar. Nästa steg: Kylning & överföring."], "one call per sentence");
+      eq([spoken[0].model, spoken[0].url], ["eleven_v4", "/v1/text-to-speech/qR801wfGbt4yozOoeFIY?output_format=mp3_44100_128"], "voice, model, format");
+      eq(uploads.length, 2, "uploads");
+      eq(clipRows.map((r) => r.status), ["done", "done"], "status");
+    });
+    await t.step("done clips are returned; the same sentence shares one file and costs nothing more", async () => {
+      const clips = await post();
+      await settle();
+      eq(clips.map((c: { label: string }) => c.label), ["40 g Citra (Boil)", "40 g Citra (Whirlpool)", "Kylning & överföring"], "labels");
+      eq([clips[0].text, clips[0].fil, clips[1].fil], [hop, clipRows[0].fil, clipRows[0].fil], "shared file");
+      if (!/^bd-[0-9a-f]{12}$/.test(clips[0].fil)) throw new Error(`fil ${clips[0].fil}`);
+      if (!clips[0].url.startsWith("https://test.invalid/storage/v1/object/sign/say-clips/") || !clips[0].url.includes(`${clips[0].fil}.mp3`)) throw new Error(`url ${clips[0].url}`);
+      eq(spoken.length, 2, "no new calls");
+    });
+    await t.step("timer without milestones gets its own label; with milestones it does not", async () => {
+      timer = brewTimer([], { label: "Testtimern" });
+      await post(); await settle();
+      eq((await post()).map((c: { text: string }) => c.text), ["Testtimern är klar."], "own label");
+      timer = brewTimer([], { label: "Testtimern", total_seconds: 0 });
+      eq(await post(), [], "no total");
+    });
+    await t.step("a failed generation is stored as error and retried only after 10 minutes", async () => {
+      elevenFails = true;
+      timer = brewTimer([{ label: "Rör om", time: 60 }]);
+      const before = spoken.length;
+      await post(); await settle();
+      const row = clipRows.find((r) => r.label === "Rör om")!;
+      eq(row.status, "error", "status");
+      if (!row.error?.includes("401")) throw new Error(`error ${row.error}`);
+      eq(await post(), [], "no clip"); await settle();
+      eq(spoken.length, before + 1, "no retry yet");
+      elevenFails = false;
+      row.updated_at = new Date(Date.now() - 11 * 60 * 1000).toISOString();
+      await post(); await settle();
+      eq([spoken.length, row.status, row.error], [before + 2, "done", null], "retried");
+    });
+    await t.step("at most 10 are generated per post", async () => {
+      timer = brewTimer(Array.from({ length: 12 }, (_, i) => ({ label: `Steg ${i}`, time: 60 * (i + 1) })));
+      const before = spoken.length;
+      await post(); await settle();
+      eq(spoken.length, before + 10, "first post");
+      await post(); await settle();
+      eq(spoken.length, before + 12, "second post");
+      eq((await post()).length, 12, "all done");
+      if (writes.some((w) => w.includes("cached_external_timer"))) throw new Error("timer was written");
+    });
   } finally {
+    delete (globalThis as Record<string, unknown>).EdgeRuntime;
     Deno.serve = originalServe;
     Deno.env.get = originalGet;
     globalThis.fetch = originalFetch;
