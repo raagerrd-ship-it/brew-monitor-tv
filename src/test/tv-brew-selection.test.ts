@@ -2,21 +2,21 @@ import { describe, it, expect } from 'vitest';
 import { selectTvBrewIds, freezeKegBrew, isTvVisibleBrewStatus } from '@/lib/tv-brew-selection';
 import type { BrewData } from '@/types/brew';
 
-describe('TV keg cards', () => {
-  it('fills two active brews to three with one completed brew', () => {
-    expect(selectTvBrewIds(['a', 'b'], [{ id: 'c', status: 'Klar' }, { id: 'd', status: 'Completed' }])).toEqual(['a', 'b', 'c']);
+describe('TV brew selection', () => {
+  it('leaves spare slots empty with two active brews', () => {
+    expect(selectTvBrewIds(['a', 'b'])).toEqual(['a', 'b']);
   });
   it('always keeps the latest beer even when three active brews fill the cards', () => {
-    expect(selectTvBrewIds(['a', 'b', 'c'], [{ id: 'd', status: 'Klar' }], 'd')).toEqual(['d', 'a', 'b']);
+    expect(selectTvBrewIds(['a', 'b', 'c'], 'd')).toEqual(['d', 'a', 'b']);
   });
   it('does not duplicate the latest beer when it is already an active brew', () => {
-    expect(selectTvBrewIds(['a', 'b', 'c'], [{ id: 'd', status: 'Klar' }], 'a')).toEqual(['a', 'b', 'c']);
+    expect(selectTvBrewIds(['a', 'b', 'c'], 'a')).toEqual(['a', 'b', 'c']);
   });
-  it('parks the latest keg beer first and does not reserve extra slots', () => {
-    expect(selectTvBrewIds(['a', 'b'], [{ id: 'c', status: 'Klar' }, { id: 'e', status: 'Klar' }], 'c')).toEqual(['c', 'a', 'b']);
+  it('puts the latest active beer first, preserving the other brews order', () => {
+    expect(selectTvBrewIds(['a', 'b', 'c'], 'b')).toEqual(['b', 'a', 'c']);
   });
   it('behaves as before when there is no latest beer', () => {
-    expect(selectTvBrewIds(['a', 'b'], [{ id: 'c', status: 'Klar' }], null)).toEqual(['a', 'b', 'c']);
+    expect(selectTvBrewIds(['a', 'b'], null)).toEqual(['a', 'b']);
   });
   it('treats archived and conditioning as not TV-visible', () => {
     expect(isTvVisibleBrewStatus('Arkiverad')).toBe(false);
@@ -24,16 +24,21 @@ describe('TV keg cards', () => {
     expect(isTvVisibleBrewStatus('Konditionering')).toBe(false);
     expect(isTvVisibleBrewStatus('Conditioning')).toBe(false);
     expect(isTvVisibleBrewStatus('Jäsning')).toBe(true);
-    expect(isTvVisibleBrewStatus('Klar')).toBe(true);
+    expect(isTvVisibleBrewStatus('Fermenting')).toBe(true);
   });
   it('does not replace active brews when three already exist', () => {
-    expect(selectTvBrewIds(['a', 'b', 'c'], [{ id: 'd', status: 'Klar' }])).toEqual(['a', 'b', 'c']);
+    expect(selectTvBrewIds(['a', 'b', 'c', 'd'])).toEqual(['a', 'b', 'c']);
   });
-  it('does not invent cards or include archived or conditioning beer', () => {
-    expect(selectTvBrewIds(['a'], [{ id: 'b', status: 'Arkiverad' }, { id: 'c', status: 'Konditionering' }])).toEqual(['a']);
+  it.each(['Klar', 'Completed'])('never selects %s beer, including as the latest beer', (status) => {
+    const readings = [{ id: 'finished', status }, { id: 'b', status: 'Jäsning' }];
+    const visible = readings.filter(b => isTvVisibleBrewStatus(b.status));
+    expect(isTvVisibleBrewStatus(status)).toBe(false);
+    expect(selectTvBrewIds(visible.map(b => b.id), visible[0]?.id)).toEqual(['b']);
   });
-  it('puts completed session IDs after active beer without duplicates', () => {
-    expect(selectTvBrewIds(['k', 'a'], [{ id: 'k', status: 'Klar' }])).toEqual(['a', 'k']);
+  it('shows no cards when all beers are completed', () => {
+    const readings = [{ id: 'a', status: 'Klar' }, { id: 'b', status: 'Completed' }];
+    const latest = readings.find(b => isTvVisibleBrewStatus(b.status));
+    expect(selectTvBrewIds([], latest?.id)).toEqual([]);
   });
   it('keeps measured values while disconnecting live tank and profile data', () => {
     const brew = { currentSG: 1.012, currentTemp: 4.2, abv: 5.6, attenuation: 78,

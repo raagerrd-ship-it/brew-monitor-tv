@@ -23,6 +23,12 @@ describe('dashboard side-card replacement', () => {
     expect(3 + (swapped ? 0 : 1)).toBe(4);
   });
 
+  it.each(['brew', 'chiller'])('uses a spare slot for %s with two active beers', (type) => {
+    const swapped = swapKeg(true, false, [{}, {}], { type });
+    expect(swapped).toBe(false);
+    expect(2 + (swapped ? 0 : 1)).toBe(3);
+  });
+
   it('does not replace beer cards on desktop or mobile', () => {
     expect(swapKeg(false, false, [{}, {}, { frozen: true }], { type: 'brew' })).toBe(false);
     expect(swapKeg(false, true, [{}, {}, { frozen: true }], { type: 'brew' })).toBe(false);
