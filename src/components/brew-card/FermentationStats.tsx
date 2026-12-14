@@ -80,13 +80,13 @@ function FermentationStatsComponent({ brew, devices, compact = false, hideReadyT
     style={{ background: getBackgroundStyle('normal'), border: `1px solid ${getBorderColor('normal')}`, boxShadow: getBoxShadow('normal') }}>
     <div className="absolute inset-x-0 top-0 h-[1px] pointer-events-none" style={{ background: getTopReflection() }} />
     <div className="stat-panel-columns">
-      {clickable ? <Button variant="ghost" className="stat-panel-column stat-panel-control" onClick={onSyncedDataClick} title="Visa synkad data">{gravityContent}</Button> : <div className="stat-panel-column">{gravityContent}</div>}
+      {clickable ? <Button variant="ghost" className="stat-panel-column stat-panel-control hover:bg-transparent hover:text-inherit" onClick={onSyncedDataClick} title="Visa synkad data">{gravityContent}</Button> : <div className="stat-panel-column">{gravityContent}</div>}
       <div className="stat-panel-column border-l border-foreground/10">
         <span className="stat-panel-label">ABV</span>
         <span className={`${valueClass} text-primary`}><FitValue><RollingNumber value={brew.abv} decimals={1} suffix={<span className="text-[0.6em] opacity-40">%</span>} /></FitValue></span>
         <span className="stat-panel-detail text-muted-foreground/80"><span className="text-ferment-green font-bold">{Math.round(brew.attenuation)} %</span> utjäst</span>
       </div>
-      {tempClick ? <Button variant="ghost" className="stat-panel-column stat-panel-control border-l border-foreground/10" onClick={tempClick}>{tempContent}</Button> : <div className="stat-panel-column border-l border-foreground/10">{tempContent}</div>}
+      {tempClick ? <Button variant="ghost" className="stat-panel-column stat-panel-control hover:bg-transparent hover:text-inherit border-l border-foreground/10" onClick={tempClick}>{tempContent}</Button> : <div className="stat-panel-column border-l border-foreground/10">{tempContent}</div>}
     </div>
     <div className="stat-panel-scale">
       <div className={`stat-panel-track h-[10px] ${gravity.stalled ? "ring-1 ring-destructive" : ""}`}>
