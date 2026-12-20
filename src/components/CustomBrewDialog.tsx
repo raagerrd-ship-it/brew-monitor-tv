@@ -142,6 +142,7 @@ export function CustomBrewDialog({
     { value: "Bryggning", label: "Bryggning" },
     { value: "Jäsning", label: "Jäsning" },
     { value: "Konditionering", label: "Konditionering" },
+    { value: "Tappad på fat", label: "Tappad på fat" },
     { value: "Klar", label: "Klar" },
     { value: "Arkiverad", label: "Arkiverad" },
   ];

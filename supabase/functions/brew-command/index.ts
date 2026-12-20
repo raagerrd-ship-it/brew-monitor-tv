@@ -29,11 +29,21 @@ Deno.serve(async (req) => {
   if (!body || typeof body !== "object") return json({ error: "JSON-kropp krävs" }, 400);
 
   const command = str(body.command, 40);
-  if (command !== "racked" && command !== "event") return json({ error: "Jästen kvitteras på Pi-panelen" }, 422);
+  if (command !== "racked" && command !== "event" && command !== "completed") return json({ error: "Jästen kvitteras på Pi-panelen" }, 422);
 
   const srcId = str(body.id, 200);
   const sourceId = str(body.source_id, 64);
   if (!srcId || !sourceId || !/^[0-9a-f-]{36}$/i.test(sourceId)) return json({ error: "id och source_id (uuid) krävs" }, 400);
+
+  const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  // Helt klar i Öl-assistenten påverkar bara molnets kort, aldrig Pi:ns reglering.
+  if (command === "completed") {
+    const { data, error } = await supabase.from("brew_readings").update({ status: "Klar" })
+      .or(`id.eq.${sourceId},batch_id.eq.custom_${sourceId}`).select("id");
+    if (error) return json({ error: error.message }, 500);
+    if (!data?.length) return json({ error: "Bryggden saknas" }, 404);
+    return json({ ok: true });
+  }
 
   const id = await stableUuid(`${command}:${srcId}`);
   const row = {
@@ -46,7 +56,6 @@ Deno.serve(async (req) => {
     payload: command === "event" ? { ts: body.ts ?? null, data: body.data ?? null } : null,
   };
 
-  const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const { error } = await supabase.from("pi_commands").upsert(row, { onConflict: "id", ignoreDuplicates: true });
   if (error) return json({ error: error.message }, 500);
   return json({ ok: true, id });

@@ -542,7 +542,7 @@ Deno.serve(async (req) => {
 
     // ── Step 2: Generate SVG and return inline ──
     const usePillComp = pillCompensation !== undefined ? !!pillCompensation : brew.pill_compensation !== false;
-    const svg = generateChartSvg(chartRows, brew.original_gravity, brew.final_gravity, !!compact, bc, usePillComp, !!brewStatus && brewStatus !== 'Konditionering' && brewStatus !== 'Klar');
+    const svg = generateChartSvg(chartRows, brew.original_gravity, brew.final_gravity, !!compact, bc, usePillComp, !!brewStatus && brewStatus !== 'Konditionering' && brewStatus !== 'Klar' && brewStatus !== 'Completed' && brewStatus !== 'Tappad på fat');
 
     console.log(`[RenderChart] Generated ${brewId} in ${Date.now() - startTime}ms (${allSnapshots.length}→${chartRows.length} pts)`);
 

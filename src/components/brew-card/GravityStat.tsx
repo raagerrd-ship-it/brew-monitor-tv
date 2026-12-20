@@ -1,6 +1,6 @@
 import { memo, useMemo } from "react";
 import { BrewData } from "@/types/brew";
-import { isPrePitch, toRatePct } from "./utils";
+import { isPrePitch, toRatePct, isBrewInactive } from "./utils";
 import { StatCard, MiniBar, statDetailClass } from "./StatCard";
 import { RollingNumber } from "@/components/RollingNumber";
 
@@ -20,7 +20,7 @@ function GravityStatComponent({ brew, updatedFields, onSyncedDataClick, hideRead
   const stallThreshold = STALL_THRESHOLD;
   const isCustomBrew = brew.batch_id.startsWith('custom_');
   const isColdcrash = brew.coldcrashAcknowledged;
-  const isInactive = brew.status === "Konditionering" || brew.status === "Klar";
+  const isInactive = isBrewInactive(brew.status);
   
   const color = isColdcrash 
     ? 'hsl(120 50% 45%)' 

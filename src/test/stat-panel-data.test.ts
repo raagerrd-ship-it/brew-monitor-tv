@@ -10,6 +10,12 @@ const brew = {
 } as BrewData;
 
 describe("B2 gravity", () => {
+  it("keeps kegged beer inactive without a live fermentation projection", () => {
+    const result = gravityPanelData({ ...brew, status: "Tappad på fat" });
+    expect(result.done).toBe(true);
+    expect(result.pointsPerDay).toBeNull();
+    expect(result.projected).toBe(result.progress);
+  });
   it("visar fyra punkter per dygn och 24 h prognos från rate6h", () => {
     const result = gravityPanelData(brew);
     expect(result.pointsPerDay).toBe("4");

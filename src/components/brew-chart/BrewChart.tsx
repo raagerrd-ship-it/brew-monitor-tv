@@ -1,3 +1,4 @@
+import { isBrewInactive } from "@/components/brew-card/utils";
 import { useState, useMemo, memo, useRef } from "react";
 import { useTvEventAnimation } from "@/hooks/use-tv-event-animation";
 import { useTvMode } from "@/contexts/TvModeContext";
@@ -116,7 +117,7 @@ function BrewChartComponent({
   }
 
   const lineType = smoothLines ? "monotoneX" : "linear";
-  const isActiveBrew = brewStatus !== 'Konditionering' && brewStatus !== 'Klar' && !!brewStatus;
+  const isActiveBrew = !!brewStatus && !isBrewInactive(brewStatus);
   const lastSgIndex = chartData.reduce((last, p, i) => p.value != null && Number.isFinite(p.value) ? i : last, -1);
   const lastTempIndex = chartData.reduce((last, p, i) => p.avgTemp != null && Number.isFinite(p.avgTemp) ? i : last, -1);
   const liveDot = (key: string, lastIndex: number, color: string) => ({ cx, cy, index }: { cx?: number; cy?: number; index?: number }) => {

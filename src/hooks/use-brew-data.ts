@@ -163,6 +163,11 @@ export function useBrewData(): UseBrewDataReturn {
 
     if (fermentingError) throw fermentingError;
 
+    const { data: kegBrews, error: kegError } = await supabase
+      .from('brew_readings').select('id').in('status', KEG_STATUSES)
+      .order('created_at', { ascending: false });
+    if (kegError) throw kegError;
+
     let activeBrewIds = [...new Set([
       ...(piSessions || []).map(s => s.brew_id as string),
       ...(fermentingBrews || []).map(b => b.id as string),
@@ -171,7 +176,7 @@ export function useBrewData(): UseBrewDataReturn {
     {
       if (activeBrewIds.length > 0) {
         const { data, error } = await supabase.from('brew_readings').select('id')
-          .in('id', activeBrewIds).not('status', 'in', '("Arkiverad","Konditionering","Conditioning","Klar","Completed")');
+          .in('id', activeBrewIds).not('status', 'in', '("Arkiverad","Konditionering","Conditioning","Klar","Completed","Tappad på fat")');
         if (error) throw error;
         activeBrewIds = (data || []).map(b => b.id);
       }
@@ -180,7 +185,7 @@ export function useBrewData(): UseBrewDataReturn {
         .order('created_at', { ascending: false }).limit(5);
       if (latestRes.error) throw latestRes.error;
       const latestBrew = (latestRes.data || []).find(b => isTvVisibleBrewStatus(b.status)) || null;
-      activeBrewIds = selectTvBrewIds(activeBrewIds, latestBrew?.id || null);
+      activeBrewIds = selectTvBrewIds(activeBrewIds, latestBrew?.id || null, (kegBrews || []).map(b => b.id));
 
     }
 
@@ -188,7 +193,7 @@ export function useBrewData(): UseBrewDataReturn {
       return [];
     }
 
-    const HIDDEN_STATUSES = ['Arkiverad', 'Konditionering', 'Conditioning'];
+    const HIDDEN_STATUSES = ['Arkiverad', 'Archived', 'Konditionering', 'Conditioning', 'Klar', 'Completed'];
 
     const [brewReadingsRes, eventsRes, sessionsRes, metricsRes] = await Promise.all([
       supabase
@@ -649,6 +654,11 @@ export function useBrewData(): UseBrewDataReturn {
 
       if (!currentBrew) {
         loadBrews();
+        return;
+      }
+
+      if (updatedReading.status && !isTvVisibleBrewStatus(updatedReading.status)) {
+        setBrews(prevBrews => prevBrews.filter(brew => brew.batch_id !== updatedReading.batch_id));
         return;
       }
 

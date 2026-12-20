@@ -190,6 +190,21 @@ Deno.test({
         assertEquals(brew.pi_pending_at, null);
       });
 
+      await t.step("omsändning av tappat öl får inte köa om eller ändra status", async () => {
+        tables.brew_readings.push({
+          id: "keg-1", batch_id: "custom_keg", name: "Tappat", style: "IPA",
+          status: "Tappad på fat", original_gravity: 1.048, final_gravity: 1.007,
+          current_sg: 1.007, pi_pending_at: "2026-12-01T10:00:00Z", linked_controller_id: null,
+          recipe: {},
+        });
+        assertEquals((await sendBrew({ source_id: "keg", name: "Tappat", og: 1.06, fg: 1.012 })).status, 200);
+        const brew = storedBrew("keg")!;
+        assertEquals(brew.status, "Tappad på fat");
+        assertEquals(brew.current_sg, 1.007);
+        assertEquals(brew.original_gravity, 1.048);
+        assertEquals(brew.pi_pending_at, "2026-12-01T10:00:00Z");
+      });
+
       await t.step("profilbyte: bara bodyns profilfält finns kvar", async () => {
         tables.brew_readings.push({
           id: "switch-6", batch_id: "custom_s6", name: "Byte", style: "Lager",

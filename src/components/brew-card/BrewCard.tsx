@@ -39,6 +39,7 @@ function StatusIcon({ status }: { status: string }) {
   switch (status) {
     case "Bryggning": return <Flame className={cls} />;
     case "Jäsning": return <FlaskConical className={cls} />;
+    case "Tappad på fat":
     case "Konditionering": return <PackageCheck className={cls} />;
     case "Klar": return <CheckCircle2 className={cls} />;
     case "Coldcrash": return <Snowflake className={cls} />;
@@ -119,7 +120,8 @@ function BrewCardComponent({
       return getStatusDisplayText({ ...fermentationBrew, status: "Jäsning" });
     }
     if (piPhase === 'conditioning') return 'Kallagring';
-    if (piPhase === 'done') return 'Klar';
+    if (brew.status === "Tappad på fat") return "Tappad på fat";
+    if (piPhase === 'done') return 'Färdigjäst';
     return getStatusDisplayText(fermentationBrew);
   }, [fermentationBrew, piPhase]); // eslint-disable-line react-hooks/exhaustive-deps
   // "Redo att krascha" motsäger Pi:n när kraschen redan pågår.
@@ -128,7 +130,7 @@ function BrewCardComponent({
   const statusRef = useRef<HTMLButtonElement>(null);
   useTvEventAnimation(statusRef, piStatus ? statusText.replace(/ dag \d+$/, '') : null, 'tv-event-sweep', isTvMode);
   
-  const isCompletedOrConditioning = brew.status === "Konditionering" || brew.status === "Klar";
+  const isCompletedOrConditioning = isBrewInactive(brew.status);
   const isBrewing = brew.status === "Bryggning";
   const hasLabel = !!brew.label_image_url;
   

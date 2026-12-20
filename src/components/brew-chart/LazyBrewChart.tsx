@@ -1,3 +1,4 @@
+import { isBrewInactive } from "@/components/brew-card/utils";
 import { lazy, Suspense, useState, useEffect, useCallback, useRef } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTvMode } from '@/contexts/TvModeContext';
@@ -38,7 +39,7 @@ const BrewChartLazy = lazy(() =>
  */
 function TvModeChart({ brewId, compact = false, lastUpdateRaw, brewCount = 2, brewStatus }: { brewId: string; compact?: boolean; lastUpdateRaw?: string | null; brewCount?: number; brewStatus?: string }) {
   const cacheKey = `tv-chart-v3-${brewId}-${compact ? 'c' : 'f'}-${brewCount}-${brewStatus}`;
-  const isInactive = brewStatus === 'Konditionering' || brewStatus === 'Klar';
+  const isInactive = !!brewStatus && isBrewInactive(brewStatus);
   const [visibleSvg, setVisibleSvg] = useState<string | null>(() => {
     try { return localStorage.getItem(cacheKey); } catch { return null; }
   });

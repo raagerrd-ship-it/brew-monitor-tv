@@ -5,6 +5,9 @@ import type { BrewData } from '@/types/brew';
 const base = { status: 'Jäsning', linked_controller_id: null, linked_pill_id: null, sgData: [] } as unknown as BrewData;
 
 describe('getStatusDisplayText', () => {
+  it('keeps kegged beer distinct from completely finished beer', () => {
+    expect(getStatusDisplayText({ ...base, status: 'Tappad på fat', frozen: true })).toBe('Tappad på fat');
+  });
   it('counts pitch day as day 1 rather than using older SG readings', () => {
     expect(getStatusDisplayText({ ...base, linked_controller_id: 'blue', fermentationStart: new Date(Date.now() - 16 * 3600000).toISOString(), sgData: [{ date: '2020-01-01', value: 1.055, temp: 19 }] })).toBe('Jäsning dag 1');
   });

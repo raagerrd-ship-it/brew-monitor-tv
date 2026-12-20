@@ -34,7 +34,7 @@ export function toRatePct(v: number | null | undefined): number {
 }
 
 export function isBrewInactive(status: string): boolean {
-  return status === "Konditionering" || status === "Klar";
+  return status === "Konditionering" || status === "Klar" || status === "Completed" || status === "Tappad på fat";
 }
 
 /**

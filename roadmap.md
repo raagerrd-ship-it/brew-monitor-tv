@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Skilj tappat på fat från helt klart; 149 frontendtester och 16 lokala HTTP-teststeg gröna, mottagningen driftsatt.
+- [x] Endast El Sueco Dorado v5 rättat till Tappad på fat; verkligt kort kontrollerat i dator- och TV-visning.
+- [ ] Öl-assistentens Klar-besked: mottagningen här förbereds; avsändaren behöver ändras i det projektet.
+
 - [x] Near-start events clamp to the left edge (5 minutes; pitch retains one-hour context for sparse snapshots). cc45b05 left the existing pitch-minus-one-hour cutoff unchanged. Real TV 1280×720 DPR 1.5 confirms Blå/Gul Jäst dots and slanted labels; 120 tests passed, build clean, no data writes or publishing.
 
 - [x] Pitch-based prePitch and 1-based card age: 118 tests passed; real TV 1280×720 DPR 1.5 shows Gul day 5, Blå day 1 with rate and projection instead of waiting for yeast. Pi start shared by badge, stats and report. No data writes or publishing.

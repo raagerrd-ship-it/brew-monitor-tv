@@ -8,7 +8,7 @@ const SECRETS = [
 ].filter(Boolean);
 
 // Statusar där en omsändning aldrig får nollställa bryggen.
-const DONE_STATUSES = ["Klar", "Completed", "Konditionering", "Conditioning", "Arkiverad"];
+const DONE_STATUSES = ["Tappad på fat", "Klar", "Completed", "Konditionering", "Conditioning", "Arkiverad"];
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {

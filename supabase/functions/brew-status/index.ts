@@ -113,14 +113,16 @@ Deno.serve(async (req) => {
     }
   }
 
-  // Slutrapport med racked_at = ölet är tappat: kortet blir klart och slutar följa tanken.
+  // Slutrapport med racked_at = tappat på fat, inte helt klart i Öl-assistenten.
   if (patch.final_report_at && patch.racked_at) {
-    await supabase.from("brew_readings").update({
-      status: "Klar",
+    const { error: rackError } = await supabase.from("brew_readings").update({
+      status: "Tappad på fat",
       fermentation_end: (body.fermenting_done_at ?? body.racked_at) as string,
       linked_controller_id: null,
       linked_pill_id: null,
-    }).or(`id.eq.${sourceId}${body.pi_brew_id ? `,id.eq.${body.pi_brew_id}` : ""}`);
+    }).or(`id.eq.${sourceId}${body.pi_brew_id ? `,id.eq.${body.pi_brew_id}` : ""}`)
+      .not("status", "in", '("Klar","Completed","Arkiverad","Archived")');
+    if (rackError) return json({ error: rackError.message }, 500);
   }
 
   return json({ ok: true, source_id: sourceId });
