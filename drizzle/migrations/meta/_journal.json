@@ -295,6 +295,13 @@
       "when": 1797001017869,
       "tag": "0041_say_clip",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1797805205325,
+      "tag": "0042_add_brew_day_label_background",
+      "breakpoints": true
     }
   ]
 }

@@ -41,7 +41,7 @@ const BrewDayCardContent = memo(function BrewDayCardContent({ day, hasAlbumArtBa
   const nextItem = day.items.find((i) => !i.checked);
   const nextId = nextItem?.id;
   const countdown = active && nextItem?.at_min != null ? active.remainingSeconds - nextItem.at_min * 60 : null;
-  const bg = useLabelCrossfade(day.label_url);
+  const bg = useLabelCrossfade(day.label_background_url);
   const compactTv = !!isTvMode && !!compact;
   const checkedCount = day.items.filter(i => i.checked).length;
   const listRef = useRef<HTMLUListElement>(null);
@@ -84,13 +84,12 @@ const BrewDayCardContent = memo(function BrewDayCardContent({ day, hasAlbumArtBa
             <img
               src={bg.prev}
               alt=""
-              className={`absolute inset-0 h-full w-full object-cover scale-110 blur-[40px] transition-opacity duration-1000 ${bg.fading ? "opacity-0" : "opacity-100"}`}
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${bg.fading ? "opacity-0" : "opacity-100"}`}
             />
           )}
           {bg.cur && (
-            <img src={bg.cur} alt="" className="absolute inset-0 h-full w-full object-cover scale-110 blur-[40px]" />
+            <img src={bg.cur} alt="" className="absolute inset-0 h-full w-full object-cover" />
           )}
-          <div className="absolute inset-0" style={{ background: 'hsl(0 0% 0% / 0.6)' }} />
         </div>
       )}
       <div className={`relative z-10 flex flex-col flex-1 min-h-0 ${compact ? "gap-2" : isTvMode ? "gap-3" : "gap-4"}`}>
@@ -223,7 +222,7 @@ const BrewDayCardContent = memo(function BrewDayCardContent({ day, hasAlbumArtBa
           </div>
         </div>
       )}
-      {!isTvMode && <div className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 h-px w-2/3 bg-primary/20 blur-[2px]" aria-hidden />}
+      {!isTvMode && <div className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 h-px w-2/3 bg-primary/20" aria-hidden />}
       </div>
     </Card>
   );

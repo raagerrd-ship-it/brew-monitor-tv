@@ -87,6 +87,7 @@ export async function cleanupUnreferencedBackgrounds(supabase: any, referencedUr
     // Files younger than 60s are spared (an in-flight prefetch may not be referenced yet).
     const now = Date.now();
     const toDelete = files
+      .filter((f: any) => !f.name.startsWith('brew-day-'))
       .filter((f: any) => !keepNames.has(f.name))
       .filter((f: any) => now - new Date(f.updated_at || f.created_at).getTime() > 60_000)
       .map((f: any) => f.name);

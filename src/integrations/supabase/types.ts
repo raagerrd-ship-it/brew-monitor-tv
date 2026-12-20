@@ -79,6 +79,7 @@ export type Database = {
           active: boolean
           id: number
           items: NonNullable<Json>
+          label_background_url: string | null
           label_url: string | null
           next_step_items: number | null
           next_step_minutes: number | null
@@ -98,6 +99,7 @@ export type Database = {
           active?: boolean
           id?: number
           items?: NonNullable<Json>
+          label_background_url?: string | null
           label_url?: string | null
           next_step_items?: number | null
           next_step_minutes?: number | null
@@ -116,6 +118,7 @@ export type Database = {
           active?: boolean
           id?: number
           items?: NonNullable<Json>
+          label_background_url?: string | null
           label_url?: string | null
           next_step_items?: number | null
           next_step_minutes?: number | null

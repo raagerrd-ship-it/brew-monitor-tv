@@ -9,7 +9,7 @@ const day: BrewDay = {
   recipe_name: 'Testöl', step_title: 'Kok', step_kind: 'boil', target_temp_c: null,
   updated_at: '2026-12-06T14:00:00Z', step_index: null, step_count: null,
   next_step_title: null, next_step_minutes: null, next_step_items: null,
-  step_started_at: null, label_url: null,
+  step_started_at: null, label_url: null, label_background_url: null,
   items: [
     { id: '1', name: 'Magnum', checked: true, amount: null, unit: null, at_min: null },
     { id: '2', name: 'Saaz', checked: true, amount: null, unit: null, at_min: null },

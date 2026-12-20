@@ -16,6 +16,7 @@
 - Footer slots are keyed and stacked (sum reserved); content-less slots self-render at the bottom and content slots sit above them. Why: brew day timer and alarm timer can be active together.
 - TimerFooter receives the active brew day from BrewingDashboard rather than opening another subscription. Why: its next-step label must use the same row as BrewDayCard.
 - BrewDayCard derives readiness of its first unchecked item from the shared timer's remainingSeconds and at_min. Why: advancing nextMilestone must not skip a due unchecked item or require another timer.
+- BrewDayCard label backgrounds are blurred and darkened once by receive-brew-day, stored with the brew day, and rendered as plain images; a missing processed image means no background. Why: Chromecast must never pay for live CSS blur.
 - TV cards pass compact to titles/stats/steps; compact brew-day cards show checked items while they fit, summarize on overflow. Why: Chromecast cannot rely on container queries.
 - Sonos realtime reads the widget's current-state ref to seed first/wake playback position outside the React updater. Why: progress must not depend on updater scheduling.
 - TV event effects use useTvEventAnimation with stable event identities, skip the initial value and cancel on the motion lock; bar values use full-width transform layers. Why: one-shot feedback must not compete with the existing slide sequences or animate layout.

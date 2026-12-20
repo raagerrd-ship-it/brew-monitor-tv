@@ -24,6 +24,7 @@ export interface BrewDay {
   next_step_items: number | null;
   step_started_at: string | null;
   label_url: string | null;
+  label_background_url: string | null;
 }
 
 const STALE_MS = 24 * 60 * 60 * 1000;
