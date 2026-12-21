@@ -5,6 +5,8 @@ import { useMotionLocked } from '@/lib/motion-lock';
 import bubbleVideo from '@/assets/tv-bubbles-loop.mp4.asset.json';
 import bubblePoster from '@/assets/tv-bubbles-poster.jpg.asset.json';
 
+const BUBBLE_PLAYBACK_RATE = 0.5;
+
 export function DashboardBackground() {
   const { visibleBgUrl } = useAlbumArt();
   const { isTvMode } = useTvMode();
@@ -21,7 +23,10 @@ export function DashboardBackground() {
     const video = videoRef.current;
     if (!video) return;
     if (visibleBgUrl || motionLocked) video.pause();
-    else void video.play().catch(() => {});
+    else {
+      video.playbackRate = BUBBLE_PLAYBACK_RATE;
+      void video.play().catch(() => {});
+    }
   }, [visibleBgUrl, motionLocked, isTvMode]);
 
   const layerStyle = (url: string) => ({
@@ -42,6 +47,8 @@ export function DashboardBackground() {
         loop
         playsInline
         preload="auto"
+        onLoadedMetadata={e => { e.currentTarget.playbackRate = BUBBLE_PLAYBACK_RATE; }}
+        onPlay={e => { e.currentTarget.playbackRate = BUBBLE_PLAYBACK_RATE; }}
         data-testid="dashboard-background-video"
       /> : <div className="absolute inset-0" style={layerStyle(bubblePoster.url)} />}
       <div className="absolute inset-0" style={{ backgroundColor: 'hsl(0 0% 0% / 0.35)' }} />
