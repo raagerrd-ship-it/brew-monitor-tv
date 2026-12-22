@@ -34,6 +34,7 @@ import { TempController } from "@/types/brew";
 import { supabase } from "@/integrations/supabase/client";
 import { TvDebugOverlay } from "./TvDebugOverlay";
 import { lock, unlock, onMotionLockChange } from "@/lib/motion-lock";
+import { prepareTvEntrance, playTvEntrance } from "@/lib/tv-entrance";
 
 type SideCard = { type: 'brew'; day: BrewDay } | { type: 'chiller'; s: ChillerSession };
 
@@ -109,20 +110,12 @@ export function BrewingDashboard() {
   const displayedBrewDay = !isMobile || isTvMode ? side ?? exitingSide : side;
   const { showSplash } = useSplashScreen(loading);
   const [splashGone, setSplashGone] = useState(false);
-  const entrancePlayed = useRef(false);
+  // TV start: only the background shows until everything has loaded, then header, cards and footer slide in.
+  useLayoutEffect(() => { if (isTvMode) prepareTvEntrance(); }, [isTvMode]);
   useEffect(() => {
-    if (!splashGone || entrancePlayed.current || !isTvMode) return;
-    entrancePlayed.current = true;
-    if (rootRef.current?.closest('.cleaning-transition-active') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const cards = beerRefs.current.filter((el): el is HTMLDivElement => !!el);
-    cards.forEach((el, index) => {
-      const card = el.firstElementChild;
-      if (!(card instanceof HTMLElement)) return;
-      card.style.setProperty('--card-enter-delay', `${index * 80}ms`);
-      card.classList.add('tv-card-enter');
-      card.addEventListener('animationend', () => card.classList.remove('tv-card-enter'), { once: true });
-    });
-  }, [splashGone, isTvMode]);
+    if (showSplash || !isTvMode || !rootRef.current) return;
+    return playTvEntrance(rootRef.current);
+  }, [showSplash, isTvMode]);
   useEffect(() => {
     if (showSplash) return;
     const t = setTimeout(() => setSplashGone(true), 600);
@@ -381,7 +374,7 @@ export function BrewingDashboard() {
 
   return <ExternalTimerProvider>
     {/* Splash overlay — unmounted after fade to free the decoded logo */}
-    {!splashGone && <div
+    {!splashGone && !isTvMode && <div
       className="fixed inset-0 z-50 bg-background flex flex-col items-center justify-center gap-4 pointer-events-none"
       style={{
         opacity: showSplash ? 1 : 0,
@@ -413,6 +406,7 @@ export function BrewingDashboard() {
        }}>
         {loading && brews.length === 0 ? (
           <div
+            data-tv-entrance="skeleton"
             className="flex justify-center gap-6 w-full px-4 py-2 motion-reduce:!transition-none"
             style={{
               height: isAspectRatioLocked ? `${getContentHeight()}px` : `calc(100vh - ${activeHeaderHeight}px${layoutFooterHeight > 0 ? ` - ${layoutFooterHeight}px` : ''})`,
@@ -462,6 +456,7 @@ export function BrewingDashboard() {
               <div
                 key={brew.id}
                 ref={el => { beerRefs.current[index] = el; }}
+                data-tv-entrance="card"
                 className={`${cardWidthClass} motion-reduce:!transition-none`}
                 style={{
                   height: isAspectRatioLocked ? `${getCardHeight()}px` : `calc(100% - 16px)`,
@@ -478,6 +473,7 @@ export function BrewingDashboard() {
             {displayedBrewDay && (
               <div
                 ref={cardRef}
+                data-tv-entrance="card"
                 className="absolute motion-reduce:!transition-none"
                 style={{
                   top: '0.5rem',
@@ -499,12 +495,15 @@ export function BrewingDashboard() {
       {selectedController && <RaptControllerDialog controller={selectedController} open={controllerDialogOpen} onOpenChange={setControllerDialogOpen} isCooler={selectedControllerIsCooler} controllerColor={pills.find(p => p.pill_id === selectedController.linked_pill_id)?.color || undefined} />}
 
       {/* Footer Slot: context-driven content or self-rendering components */}
+      {/* On the TV a zero-height wrapper at the bottom edge lets the start sequence move the footers without touching their own transforms. */}
+      <div data-tv-entrance="footer" className={isTvMode ? 'absolute bottom-0 left-0 right-0 z-20' : 'contents'}>
       <TimerFooter brewDay={brewDay} sliding={brewDayTransition} slideRef={footerRef} />
       {footerContent && (
         <div className="absolute left-0 right-0 z-20" style={{ bottom: `${footerContentOffset}px`, height: `${footerContentHeight}px` }}>
           {footerContent}
         </div>
       )}
+      </div>
 
       {/* Global alert overlay */}
       <DashboardAlertOverlay />

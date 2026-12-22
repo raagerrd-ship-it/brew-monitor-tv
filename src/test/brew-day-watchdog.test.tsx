@@ -61,6 +61,10 @@ describe('brew day phase watchdog', () => {
     expect(screen.queryByTestId('transition')).toBeNull();
     expect(isLocked()).toBe(false);
     expect(view.container.querySelector('.cleaning-transition-active')).toBeNull();
+    // The start sequence waited for both slides; with nothing left to move it ends at once.
+    advance(300);
+    expect(isLocked()).toBe(false);
+    expect(document.documentElement.classList.contains('tv-entrance-pending')).toBe(false);
     expect(vi.getTimerCount()).toBe(0);
   });
 });

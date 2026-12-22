@@ -36,6 +36,20 @@
         });
       }
     </script>
+    <!-- TV mode (same rule as TvModeContext): show the steel background before the bundle loads.
+         Same image, dark layer and placement as DashboardBackground; tv-entrance.ts removes it after the start sequence. -->
+    <script>
+      (function(){
+        var tv=new URLSearchParams(location.search).get('tv'),ua=navigator.userAgent.toLowerCase();
+        var has=function(s){return ua.indexOf(s)>-1};
+        var isTv=tv==='true'||(tv!=='false'&&(has('crkey')||has('smart-tv')||has('smarttv')||(has('tizen')&&has('tv'))||(has('webos')&&has('tv'))||(has('android')&&(has('tv')||has('aft')))||has('aftm')||has('aftt')||has('aftb')||has('firetv')||has('roku')||has('playstation')||has('xbox')||has('appletv')||has(' tv ')||has('_tv_')||has('-tv-')));
+        if(!isTv)return;
+        var bg=document.createElement('div');
+        bg.id='tv-boot-bg';
+        bg.style.cssText="position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;background:linear-gradient(hsl(0 0% 0% / 0.35),hsl(0 0% 0% / 0.35)),#111 url('/__l5e/assets-v1/0b31ddfa-ddd9-444e-8d79-0c74eb0adaec/tv-logo-steel-top.jpg') center center / cover no-repeat";
+        document.body.appendChild(bg);
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

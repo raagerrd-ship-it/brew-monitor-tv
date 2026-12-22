@@ -42,10 +42,6 @@
   .stat-panel-compact .stat-panel-value { font-size: 22px; }
 }
 
-@keyframes tv-card-enter {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
 @keyframes tv-track-enter {
   from { opacity: 0; transform: translateY(100%); }
   to { opacity: 1; transform: translateY(0); }
@@ -66,7 +62,12 @@
   from { transform: scale(1); opacity: 0.8; }
   to { transform: scale(3); opacity: 0; }
 }
-.tv-card-enter { animation: tv-card-enter 600ms ease-out both; animation-delay: var(--card-enter-delay, 0ms); }
+/* tv-entrance:start — TV-start: allt utom bakgrunden väntar utanför skärmen tills entrén (src/lib/tv-entrance.ts). */
+.tv-entrance-pending [data-tv-entrance="header"] { transform: translateY(calc(-100% - 48px)); }
+.tv-entrance-pending [data-tv-entrance="card"] > * { transform: translateY(110vh); }
+.tv-entrance-pending [data-tv-entrance="footer"] { transform: translateY(110vh); }
+.tv-entrance-pending [data-tv-entrance="skeleton"] { visibility: hidden; }
+/* tv-entrance:end */
 .tv-track-enter { animation: tv-track-enter 450ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .tv-track-exit { animation: tv-track-exit 450ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .tv-track-enter .sonos-marquee { animation-play-state: paused; }
@@ -85,7 +86,6 @@
 .tv-point-ping.tv-ping-active { animation: tv-point-ping 900ms ease-out both; }
 .tv-value-bar { transform-origin: left; transition: transform 800ms ease; }
 .tv-tank-opacity { transition: opacity 400ms ease; }
-.cleaning-transition-active .tv-card-enter,
 .cleaning-transition-active .tv-track-enter,
 .cleaning-transition-active .tv-track-exit,
 .cleaning-transition-active .tv-relay-pop,
@@ -95,7 +95,7 @@
 .cleaning-transition-active .tv-value-bar,
 .cleaning-transition-active .tv-tank-opacity { transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  .tv-card-enter, .tv-track-enter, .tv-track-exit, .tv-relay-pop,
+  .tv-track-enter, .tv-track-exit, .tv-relay-pop,
   .tv-ping-active, .tv-event-sweep::before { animation: none !important; }
   .tv-track-exit { opacity: 0; }
   .tv-value-bar, .tv-tank-opacity { transition: none !important; }
