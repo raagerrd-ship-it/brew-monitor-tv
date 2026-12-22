@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAlbumArt } from '@/contexts/AlbumArtContext';
-import steelBackground from '@/assets/tv-logo-steel.jpg.asset.json';
+import steelBackground from '@/assets/tv-logo-steel-top.jpg.asset.json';
 
 export function DashboardBackground() {
   const { visibleBgUrl } = useAlbumArt();
