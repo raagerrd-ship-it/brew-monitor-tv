@@ -38,12 +38,12 @@ describe('TV start sequence', () => {
     expect(card1.style.transform).toBe('');
     vi.advanceTimersByTime(700 + 1500);
     expect(card1.style.transform).toBe('translateY(0)');
-    expect(card1.style.transition).toContain('900ms');
+    expect(card1.style.transition).toBe('transform 1800ms cubic-bezier(0.45, 0, 0.55, 1)');
     expect(card2.style.transform).toBe('');
     card1.dispatchEvent(Object.assign(new Event('transitionend', { bubbles: true }), { propertyName: 'transform' }));
     expect(card2.style.transform).toBe('translateY(0)');
 
-    vi.advanceTimersByTime(900 + 1500 + 700 + 1500);
+    vi.advanceTimersByTime(1800 + 1500 + 700 + 1500);
     for (const el of root.querySelectorAll<HTMLElement>('*')) {
       expect(el.style.transform).toBe('');
       expect(el.style.transition).toBe('');

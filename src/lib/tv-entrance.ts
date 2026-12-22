@@ -5,6 +5,7 @@ import { isLocked, lock, unlock, whenUnlocked } from "./motion-lock";
 
 const PENDING = "tv-entrance-pending";
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+const CARD_EASE = "cubic-bezier(0.45, 0, 0.55, 1)";
 let played = false;
 
 /** Före första målningen: sätt startläget utanför skärmen. */
@@ -34,17 +35,17 @@ export function playTvEntrance(root: HTMLElement) {
     running = true;
     const pick = (name: string) => Array.from(root.querySelectorAll<HTMLElement>(`[data-tv-entrance="${name}"]`));
     const steps = [
-      ...pick("header").map(el => ({ el, ms: 700 })),
+      ...pick("header").map(el => ({ el, ms: 700, ease: EASE })),
       // The inner element: the slot itself belongs to the brew-day and cleaning slides.
       ...pick("card").filter(el => el.style.visibility !== "hidden").map(el => el.firstElementChild)
-        .filter((el): el is HTMLElement => el instanceof HTMLElement).map(el => ({ el, ms: 900 })),
-      ...pick("footer").filter(el => el.childElementCount > 0).map(el => ({ el, ms: 700 })),
+        .filter((el): el is HTMLElement => el instanceof HTMLElement).map(el => ({ el, ms: 1800, ease: CARD_EASE })),
+      ...pick("footer").filter(el => el.childElementCount > 0).map(el => ({ el, ms: 700, ease: EASE })),
     ];
     const step = (i: number) => {
       if (cancelled) return;
       const current = steps[i];
       if (!current) return finish();
-      const { el, ms } = current;
+      const { el, ms, ease } = current;
       let done = false;
       const next = () => {
         if (done || cancelled) return;
@@ -58,7 +59,7 @@ export function playTvEntrance(root: HTMLElement) {
       el.addEventListener("transitionend", onEnd);
       moved.push(el);
       el.style.willChange = "transform";
-      el.style.transition = `transform ${ms}ms ${EASE}`;
+      el.style.transition = `transform ${ms}ms ${ease}`;
       el.style.transform = "translateY(0)";
       const watchdog = setTimeout(next, ms + 1500);
       timers.push(watchdog);
