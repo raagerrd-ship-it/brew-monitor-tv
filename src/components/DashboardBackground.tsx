@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useAlbumArt } from '@/contexts/AlbumArtContext';
-import bubblePoster from '@/assets/tv-bubbles-poster.jpg.asset.json';
+import steelBackground from '@/assets/tv-logo-steel.jpg.asset.json';
 
 export function DashboardBackground() {
   const { visibleBgUrl } = useAlbumArt();
-  const backgroundUrl = visibleBgUrl || bubblePoster.url;
+  const backgroundUrl = visibleBgUrl || steelBackground.url;
   const [layers, setLayers] = useState<{ prev: string | null; cur: string }>({ prev: null, cur: backgroundUrl });
 
   useEffect(() => {
@@ -19,7 +19,7 @@ export function DashboardBackground() {
 
   return (
     <div className="absolute inset-0 pointer-events-none">
-      <div className="absolute inset-0" style={layerStyle(bubblePoster.url)} />
+      <div className="absolute inset-0" style={layerStyle(steelBackground.url)} />
       <div className="absolute inset-0" style={{ backgroundColor: 'hsl(0 0% 0% / 0.35)' }} />
       {layers.prev && <div className="absolute inset-0" style={layerStyle(layers.prev)} />}
       {(visibleBgUrl || layers.prev) && (
