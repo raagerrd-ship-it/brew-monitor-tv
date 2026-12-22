@@ -1,9 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useAlbumArt } from '@/contexts/AlbumArtContext';
+import { useTvMode } from '@/contexts/TvModeContext';
+import { useTvEntranceDone } from '@/lib/tv-entrance';
 import steelBackground from '@/assets/tv-logo-steel-top.jpg.asset.json';
 
 export function DashboardBackground() {
-  const { visibleBgUrl } = useAlbumArt();
+  const { visibleBgUrl: albumBgUrl } = useAlbumArt();
+  const { isTvMode } = useTvMode();
+  const entranceDone = useTvEntranceDone();
+  // TV: stålbilden ligger ensam tills startentrén är klar.
+  const visibleBgUrl = isTvMode && !entranceDone ? null : albumBgUrl;
   const backgroundUrl = visibleBgUrl || steelBackground.url;
   const [layers, setLayers] = useState<{ prev: string | null; cur: string }>({ prev: null, cur: backgroundUrl });
 

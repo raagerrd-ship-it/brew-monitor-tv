@@ -1,17 +1,29 @@
 // TV-start: allt utom bakgrunden väntar utanför skärmen (reglerna för
 // .tv-entrance-pending finns i index.css) och glider sedan in ett element i
 // taget, utanför React och under rörelselåset. Körs en gång per sidladdning.
+import { useSyncExternalStore } from "react";
 import { isLocked, lock, unlock, whenUnlocked } from "./motion-lock";
 
 const PENDING = "tv-entrance-pending";
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 const CARD_EASE = "cubic-bezier(0.45, 0, 0.55, 1)";
 let played = false;
+const listeners = new Set<() => void>();
+const markPlayed = () => { played = true; listeners.forEach(l => l()); };
+
+/** Sant när entrén är klar (eller hoppades över för reduced motion). */
+export function useTvEntranceDone() {
+  return useSyncExternalStore(
+    l => { listeners.add(l); return () => { listeners.delete(l); }; },
+    () => played,
+    () => true,
+  );
+}
 
 /** Före första målningen: sätt startläget utanför skärmen. */
 export function prepareTvEntrance() {
   if (played) return;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { played = true; return; }
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { markPlayed(); return; }
   document.documentElement.classList.add(PENDING);
 }
 
@@ -23,12 +35,12 @@ export function playTvEntrance(root: HTMLElement) {
   const timers: ReturnType<typeof setTimeout>[] = [];
   const moved: HTMLElement[] = [];
   const finish = () => {
-    played = true;
     running = false;
     document.documentElement.classList.remove(PENDING);
     document.getElementById("tv-boot-bg")?.remove();
     for (const el of moved) { el.style.transform = ""; el.style.transition = ""; el.style.willChange = ""; }
     unlock("entrance");
+    markPlayed();
   };
   const run = () => {
     lock("entrance");
