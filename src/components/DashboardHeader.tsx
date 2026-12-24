@@ -164,7 +164,7 @@ export function DashboardHeader({
         className={`z-20 ${isMobile ? 'flex flex-col py-2 px-2 gap-2 fixed top-0 left-0 right-0 overflow-visible' : 'flex-shrink-0 flex items-stretch relative overflow-visible'}`}
         style={{
           height: isMobile ? 'auto' : `${HEADER_HEIGHT_DESKTOP}px`,
-          background: isMobile ? 'hsl(var(--background) / 0.24)' : undefined,
+          background: isMobile ? 'hsl(var(--background) / 0.8)' : undefined,
           borderBottom: isMobile ? '1px solid hsl(var(--border) / 0.35)' : undefined,
           boxShadow: isMobile ? '0 4px 18px hsl(var(--background) / 0.35), inset 0 1px 0 hsl(0 0% 100% / 0.08)' : undefined,
         }}
