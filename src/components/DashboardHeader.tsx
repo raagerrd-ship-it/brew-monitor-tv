@@ -179,7 +179,19 @@ export function DashboardHeader({
             }}
           />
         )}
-        {!isMobile && (
+        {!isMobile && isTvMode && (
+          <div
+            aria-hidden
+            className="absolute left-0 right-0 pointer-events-none"
+            style={{
+              top: 0,
+              bottom: -40,
+              zIndex: -1,
+              background: 'linear-gradient(to bottom, hsl(var(--background) / 0.8) 0%, hsl(var(--background) / 0.8) calc(100% - 48px), hsl(var(--background) / 0.55) calc(100% - 32px), hsl(var(--background) / 0.2) calc(100% - 16px), transparent 100%)',
+            }}
+          />
+        )}
+        {!isMobile && !isTvMode && (
           <div
             aria-hidden
             className="absolute left-0 right-0 pointer-events-none"
