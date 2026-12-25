@@ -926,7 +926,8 @@ Deno.serve(async (req) => {
             .select("status, linked_pill_id")
             .eq("id", data.profile.brew_id)
             .maybeSingle()).data;
-        if (brewRow) {
+        // Tappat öl är fruset: telemetri får inte återställa status eller tankkoppling.
+        if (brewRow && brewRow.status !== "Tappad på fat") {
           const upd: Record<string, any> = {
             linked_controller_id: fullId,
             updated_at: new Date().toISOString(),
